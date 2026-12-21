@@ -4,19 +4,6 @@ $bog_filword_app $mol_page
 		<= Theme $mol_theme_auto
 			dark <= theme_dark \$mol_theme_dark
 	tools /
-		<= Topic $mol_switch
-			value? <=> topic? \mix
-			options *
-				mix @ \Микс
-				anime @ \Аниме
-				slang @ \Сленг
-		<= Size $mol_switch
-			value? <=> size_option? \10
-			options <= size_options *
-				6 \6×6
-				8 \8×8
-				10 \10×10
-				12 \12×12
 		<= Answers $mol_check_box
 			title @ \Ответы
 			checked? <=> answers? false
@@ -27,19 +14,54 @@ $bog_filword_app $mol_page
 			title @ \Печать
 			click? <=> print? null
 	body /
+		<= Controls $mol_view
+			sub <= controls /
+				<= Topic $mol_switch
+					value? <=> topic? \mix
+					options *
+						mix @ \Микс
+						anime @ \Аниме
+						slang @ \Сленг
+						fandom @ \Фандом
+				<= Fandom $mol_select
+					value? <=> fandom? \20
+					dictionary <= fandom_dictionary *
+					filter_pattern? <=> fandom_query? \
+					filter_hint @ \Найти аниме..
+				<= Shape $mol_switch
+					value? <=> shape? \square
+					options *
+						square \■
+						circle \●
+						heart \♥
+						diamond \◆
+						cross \✚
+						triangle \▲
+						star \★
+				<= Size_box $mol_view
+					sub /
+						<= Size_title $mol_view
+							sub /
+								<= size_title @ \Сторона
+						<= Size $mol_number
+							value? <=> size? 10
+							value_min 5
+							value_max 20
 		<= Sheet $mol_view
 			sub /
 				<= Grid $mol_view
+					style *
+						--bog_filword_app_side <= side_style \10
 					sub <= rows /
 				<= Words $mol_view
 					sub <= word_list /
 	foot /
-		<= Wiki $mol_link
-			uri \https://ru.wiktionary.org/
-			title @ \Викисловарь
 		<= Shiki $mol_link
 			uri \https://shikimori.io/
 			title @ \Шикимори
+		<= Fandom_wiki $mol_link
+			uri \https://www.fandom.com/
+			title @ \Fandom
 	Row* $mol_view
 		sub <= cells* /
 	Cell* $mol_view
@@ -48,6 +70,7 @@ $bog_filword_app $mol_page
 		attr *
 			^
 			bog_filword_app_answer <= cell_answer* false
+			bog_filword_app_void <= cell_void* false
 		sub /
 			<= letter* \
 	Word* $mol_view

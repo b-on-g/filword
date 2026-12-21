@@ -18,59 +18,91 @@ namespace $ {
 		]
 	}
 
-	export function $bog_filword_grid_path( size: number, random = Math.random ) {
+	export function $bog_filword_grid_parts( free: ReadonlySet< number >, size: number ) {
 
-		let path = [] as number[]
+		const seen = new Set< number >()
+		const parts = [] as number[]
 
-		for( let row = 0; row < size; ++row ) {
-			for( let col = 0; col < size; ++col ) {
-				path.push( row * size + ( row % 2 ? size - 1 - col : col ) )
+		for( const cell of free ) {
+
+			if( seen.has( cell ) ) continue
+
+			const queue = [ cell ]
+			seen.add( cell )
+
+			for( let index = 0; index < queue.length; ++index ) {
+				for( const next of $bog_filword_grid_near( queue[ index ], size ) ) {
+					if( !free.has( next ) || seen.has( next ) ) continue
+					seen.add( next )
+					queue.push( next )
+				}
 			}
+
+			parts.push( queue.length )
 		}
 
-		for( let step = 0; step < size * size * 30; ++step ) {
-			if( random() < .5 ) path.reverse()
-			const near = $bog_filword_grid_near( path[0], size )
-			const index = path.indexOf( near[ Math.floor( random() * near.length ) ] )
-			if( index < 2 ) continue
-			path = [ ... path.slice( 0, index ).reverse(), ... path.slice( index ) ]
-		}
-
-		return path
+		return parts
 	}
 
-	export function $bog_filword_grid_cut( total: number, stock: ReadonlyMap< number, number > ) {
+	export function $bog_filword_grid_cover(
+		cells: readonly number[],
+		size: number,
+		stock: ReadonlyMap< number, number >,
+		random = Math.random,
+	) {
 
-		const lengths = [ ... stock.keys() ]
-		const dead = new Set< string >()
+		const free = new Set( cells )
 		const left = new Map( stock )
-		const cut = [] as number[]
+		const lengths = [ ... stock.keys() ].sort( ( a, b )=> a - b )
+		const min = lengths[0] ?? Infinity
+		const paths = [] as number[][]
 
-		const fill = ( rest: number ): boolean => {
+		const degree = ( cell: number )=> $bog_filword_grid_near( cell, size ).filter( next => free.has( next ) ).length
 
-			if( rest === 0 ) return true
+		while( free.size ) {
 
-			const key = rest + ':' + lengths.map( len => left.get( len ) ).join( ',' )
-			if( dead.has( key ) ) return false
-
-			for( const len of $mol_array_shuffle( lengths ) ) {
-				if( len > rest || !left.get( len ) ) continue
-				left.set( len, left.get( len )! - 1 )
-				cut.push( len )
-				if( fill( rest - len ) ) return true
-				cut.pop()
-				left.set( len, left.get( len )! + 1 )
+			let start = -1
+			let best = Infinity
+			for( const cell of free ) {
+				const deg = degree( cell )
+				if( deg < best || ( deg === best && random() < .3 ) ) [ start, best ] = [ cell, deg ]
 			}
 
-			dead.add( key )
-			return false
+			const wanted = lengths.filter( len => left.get( len )! > 0 && len <= free.size )
+			if( !wanted.length ) return null
+
+			const target = wanted[ Math.floor( random() * wanted.length ) ]
+			const path = [ start ]
+			free.delete( start )
+
+			while( path.length < target ) {
+				const options = $bog_filword_grid_near( path.at( -1 )!, size )
+					.filter( next => free.has( next ) )
+					.map( next => [ next, degree( next ) + random() * 1.2 ] as const )
+					.sort( ( a, b )=> a[1] - b[1] )
+				if( !options.length ) break
+				path.push( options[0][0] )
+				free.delete( options[0][0] )
+			}
+
+			while( path.length > min && !left.get( path.length ) ) free.add( path.pop()! )
+			if( !left.get( path.length ) ) return null
+
+			left.set( path.length, left.get( path.length )! - 1 )
+			paths.push( path )
+
+			if( $bog_filword_grid_parts( free, size ).some( part => part < min ) ) return null
 		}
 
-		if( !fill( total ) ) return null
-		return cut
+		return paths
 	}
 
-	export function $bog_filword_grid( words: readonly string[], size: number, random = Math.random ) {
+	export function $bog_filword_grid(
+		words: readonly string[],
+		size: number,
+		cells = Array.from( { length: size * size }, ( _, cell )=> cell ),
+		random = Math.random,
+	) {
 
 		const pool = new Map< number, string[] >()
 		for( const word of new Set( words ) ) {
@@ -78,23 +110,21 @@ namespace $ {
 		}
 
 		const stock = new Map( [ ... pool ].map( ([ len, list ])=> [ len, list.length ] as const ) )
-		const cut = $bog_filword_grid_cut( size * size, stock )
-		if( !cut ) return $mol_fail( new Error( 'Слов не хватает на такую сетку' ) )
 
-		const path = $bog_filword_grid_path( size, random )
-		const letters = Array< string >( size * size ).fill( '' )
-		const placed = [] as $bog_filword_grid_placed[]
-
-		let start = 0
-		for( const len of cut ) {
-			const word = pool.get( len )!.shift()!
-			const cells = path.slice( start, start + len )
-			cells.forEach( ( cell, index )=> letters[ cell ] = word[ index ] )
-			placed.push({ word, cells })
-			start += len
+		let paths = null as number[][] | null
+		for( let attempt = 0; attempt < 300 && !paths; ++attempt ) {
+			paths = $bog_filword_grid_cover( cells, size, stock, random )
 		}
+		if( !paths ) return $mol_fail( new Error( 'Слов не хватает на такую сетку' ) )
 
-		return { size, letters, placed }
+		const letters = Array< string >( size * size ).fill( '' )
+		const placed = paths.map( path => {
+			const word = pool.get( path.length )!.shift()!
+			path.forEach( ( cell, index )=> letters[ cell ] = word[ index ] )
+			return { word, cells: path } as $bog_filword_grid_placed
+		} )
+
+		return { size, cells, letters, placed }
 	}
 
 }

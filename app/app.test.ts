@@ -1,46 +1,74 @@
 namespace $ {
 
-	const anime = [ 'кавай', 'вайфу', 'отаку', 'аниме', 'манга', 'цундере', 'яндере', 'сёнэн', 'чиби', 'тян', 'кун', 'моэ' ]
-
-	const slang = [
-		'кринж', 'рофл', 'вайб', 'имба', 'хайп', 'чилл', 'жиза', 'краш', 'флекс', 'скуф',
-		'абоба', 'бро', 'ауф', 'пикми', 'бугурт', 'падик', 'тусня', 'прикол', 'токсить', 'кек',
-		'лол', 'хай', 'чел', 'изи', 'нуб', 'бан', 'лайк', 'зашквар', 'агрить', 'бомбить',
-	]
-
 	function make( $: $ ) {
+
+		$.$mol_state_arg.dict({})
+
 		$bog_filword_words_mock( $, {
-			'Жаргон анимешников/ru': anime,
-			'Молодёжные выражения/ru': slang,
+			'/api/animes?order=popularity&limit=50': [ { id: 20, russian: 'Наруто', name: 'Naruto' } ],
+			'/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null },
+			'/api/animes/20/roles': [
+				{ roles: [ 'Main' ], character: { russian: 'Наруто Узумаки' } },
+				{ roles: [ 'Main' ], character: { russian: 'Саске Учиха' } },
+				{ roles: [ 'Supporting' ], character: { russian: 'Какаши Хатакэ' } },
+			],
 		} )
+
 		return $$.$bog_filword_app.make({ $ })
 	}
 
 	$mol_test({
 
-		'grid has size × size letters and every listed word'( $ ) {
+		'square grid of chosen side is full of listed words'( $ ) {
 
 			const app = make( $ )
-			app.size_option( '8' )
+			app.size( 7 )
 
-			$mol_assert_equal( app.rows().length, 8 )
-			$mol_assert_equal( app.cells( 0 ).length, 8 )
+			$mol_assert_equal( app.rows().length, 7 )
+			$mol_assert_equal( app.cells( 0 ).length, 7 )
 
 			const letters = app.rows().flatMap( ( _, row )=> app.cells( row ).map( ( _, col )=> app.letter([ row, col ]) ) )
-			$mol_assert_equal( letters.filter( Boolean ).length, 64 )
+			$mol_assert_equal( letters.filter( Boolean ).length, 49 )
+			$mol_assert_equal( app.words().join( '' ).length, 49 )
 			$mol_assert_equal( app.word_list().length, app.words().length )
-			$mol_assert_equal( app.words().join( '' ).length, 64 )
 
 		},
 
-		'anime topic uses only anime words'( $ ) {
+		'side is clamped'( $ ) {
 
 			const app = make( $ )
-			app.topic( 'anime' )
-			app.size_option( '6' )
 
-			const allowed = new Set( anime.map( word => word.toUpperCase() ) )
-			$mol_assert_ok( app.words().every( word => allowed.has( word ) ) )
+			app.size( 100 )
+			$mol_assert_equal( app.side_count(), 20 )
+
+			app.size( NaN )
+			$mol_assert_equal( app.side_count(), 10 )
+
+		},
+
+		'circle leaves corners void'( $ ) {
+
+			const app = make( $ )
+			app.shape( 'circle' )
+			app.size( 10 )
+
+			$mol_assert_ok( app.cell_void([ 0, 0 ]) )
+			$mol_assert_not( app.cell_void([ 5, 5 ]) )
+			$mol_assert_equal( app.words().join( '' ).length, $bog_filword_shape( 'circle', 10 ).length )
+
+		},
+
+		'fandom select shows only for fandom topic and puts heroes first'( $ ) {
+
+			const app = make( $ )
+			$mol_assert_not( app.controls().includes( app.Fandom() ) )
+
+			app.topic( 'fandom' )
+			app.size( 5 )
+
+			$mol_assert_ok( app.controls().includes( app.Fandom() ) )
+			$mol_assert_like( app.fandom_dictionary(), { 20: 'Наруто' } )
+			$mol_assert_equal( app.pool().slice( 0, 6 ).sort().join(), 'КАКАШИ,НАРУТО,САСКЕ,УЗУМАКИ,УЧИХА,ХАТАКЭ' )
 
 		},
 
@@ -55,14 +83,34 @@ namespace $ {
 
 		},
 
-		'answers paint cells'( $ ) {
+		'settings live in url'( $ ) {
 
 			const app = make( $ )
 
-			$mol_assert_equal( app.cell_answer([ 0, 0 ]), false )
+			app.topic( 'anime' )
+			app.shape( 'star' )
+			app.size( 12 )
+			$mol_assert_equal( $.$mol_state_arg.value( 'topic' ), 'anime' )
+			$mol_assert_equal( $.$mol_state_arg.value( 'shape' ), 'star' )
+			$mol_assert_equal( $.$mol_state_arg.value( 'size' ), '12' )
+
+			$.$mol_state_arg.value( 'shape', 'blob' )
+			$mol_assert_equal( app.shape_cells().length, 144 )
+
+			$.$mol_state_arg.dict({})
+
+		},
+
+		'answers paint only letters'( $ ) {
+
+			const app = make( $ )
+			app.shape( 'circle' )
+
+			$mol_assert_not( app.cell_answer([ 5, 5 ]) )
 
 			app.answers( true )
-			$mol_assert_equal( app.cell_answer([ 0, 0 ]), true )
+			$mol_assert_ok( app.cell_answer([ 5, 5 ]) )
+			$mol_assert_not( app.cell_answer([ 0, 0 ]) )
 
 		},
 

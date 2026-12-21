@@ -1,3 +1,10 @@
+[bog_filword_app_cell] {
+	--bog_filword_app_cell_size: min( 2.75rem, calc( ( 100vw - 3rem ) / var(--bog_filword_app_side) ), calc( 42rem / var(--bog_filword_app_side) ) );
+	width: var(--bog_filword_app_cell_size);
+	height: var(--bog_filword_app_cell_size);
+	font-size: calc( var(--bog_filword_app_cell_size) * .55 );
+}
+
 @media print {
 
 	html,
@@ -9,6 +16,7 @@
 	}
 
 	[bog_filword_app_head],
+	[bog_filword_app_controls],
 	[bog_filword_app_foot] {
 		display: none;
 	}

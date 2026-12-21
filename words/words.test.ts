@@ -1,19 +1,16 @@
 namespace $ {
 
-	export function $bog_filword_words_mock( $: $, pages: Record< string, string[] >, shiki: Record< string, unknown > = {} ) {
+	export function $bog_filword_words_mock( $: $, answers: Record< string, unknown > ) {
 
 		$.$mol_fetch = class extends $.$mol_fetch {
 			static override json( input: RequestInfo ) {
-
 				const uri = new URL( String( input ) )
-				if( uri.hostname === 'shikimori.io' ) {
-					const answer = shiki[ uri.pathname + uri.search ]
-					if( answer === undefined ) return $mol_fail( new Error( 'Shikimori is down' ) )
-					return answer
-				}
-
-				const category = uri.searchParams.get( 'cmtitle' )!.replace( 'Категория:', '' )
-				return { query: { categorymembers: ( pages[ category ] ?? [] ).map( title => ({ title }) ) } }
+				const key = uri.hostname.endsWith( 'fandom.com' )
+					? uri.hostname.split( '.' )[0] + ':' + uri.searchParams.get( 'cmtitle' )
+					: uri.pathname + uri.search
+				const answer = answers[ key ]
+				if( answer === undefined ) return $mol_fail( new Error( 'offline: ' + key ) )
+				return answer
 			}
 		}
 
@@ -25,48 +22,58 @@ namespace $ {
 
 	$mol_test({
 
-		'slang keeps single words without rude ones'( $ ) {
+		'dictionaries are upper case single words'( $ ) {
 
-			$bog_filword_words_mock( $, {
-				'Молодёжные выражения/ru': [ 'кринж', 'жиза', 'а банана не хочешь?', 'ауф', 'бомбить', 'шняга', 'жопис', 'ок', 'выпендриваться' ],
-				'Грубые выражения/ru': [ 'шняга' ],
-			} )
+			$bog_filword_words_mock( $, {} )
 
-			$mol_assert_equal( $.$bog_filword_words.list( 'slang' ).join( ',' ), 'КРИНЖ,ЖИЗА,АУФ,БОМБИТЬ' )
+			for( const word of [ ... $.$bog_filword_words.slang(), ... $.$bog_filword_words.anime() ] ) {
+				$mol_assert_ok( /^[А-ЯЁ]{3,12}$/.test( word ) )
+			}
 
-		},
-
-		'anime merges wiki jargon without duplicates and survives shikimori outage'( $ ) {
-
-			$bog_filword_words_mock( $, {
-				'Жаргон анимешников/ru': [ 'кавай', 'вайфу', 'отаку' ],
-				'Аниме/ru': [ 'отаку', 'сёнэн', 'обычный японский школьник' ],
-			} )
-
-			$mol_assert_equal( $.$bog_filword_words.list( 'anime' ).join( ',' ), 'КАВАЙ,ВАЙФУ,ОТАКУ,СЁНЭН' )
+			$mol_assert_ok( $.$bog_filword_words.slang().includes( 'КРИНЖ' ) )
+			$mol_assert_ok( $.$bog_filword_words.anime().includes( 'НАРУТО' ) )
 
 		},
 
-		'anime takes one word titles and main heroes from shikimori'( $ ) {
+		'rude words never pass'( $ ) {
+			$mol_assert_equal( $bog_filword_words.clean([ 'кринж', 'жопис', 'сексануть', 'а банана не хочешь?', 'ок' ]).join(), 'КРИНЖ' )
+		},
+
+		'fandom takes heroes main first and wiki terms'( $ ) {
 
 			$bog_filword_words_mock( $, {
-				'Жаргон анимешников/ru': [ 'кавай' ],
-			}, {
-				'/api/animes?order=popularity&limit=10': [
-					{ id: 1, russian: 'Атака титанов' },
-					{ id: 2, russian: 'Торадора!' },
-				],
-				'/api/animes/1/roles': [
-					{ roles: [ 'Main' ], character: { russian: 'Эрен Йегер' } },
-					{ roles: [ 'Supporting' ], character: { russian: 'Ханджи Зоэ' } },
+				'/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: 'naruto' },
+				'/api/animes/20/roles': [
+					{ roles: [ 'Supporting' ], character: { russian: 'Майто Гай' } },
+					{ roles: [ 'Supporting' ], character: { russian: 'Старейшина клана Хьюга' } },
+					{ roles: [ 'Main' ], character: { russian: 'Наруто Узумаки' } },
 					{ roles: [ 'Main' ], character: null },
 				],
-				'/api/animes/2/roles': [
-					{ roles: [ 'Main' ], character: { russian: 'Тайга Айсака' } },
-				],
+				'naruto:Категория:Дзюцу': { query: { categorymembers: [ { title: 'Расенган' }, { title: 'Техника Теневого Клонирования' } ] } },
 			} )
 
-			$mol_assert_equal( $.$bog_filword_words.list( 'anime' ).join( ',' ), 'КАВАЙ,ТОРАДОРА,ЭРЕН,ЙЕГЕР,ТАЙГА,АЙСАКА' )
+			$mol_assert_equal( $.$bog_filword_words.fandom( '20' ).join(), 'НАРУТО,УЗУМАКИ,МАЙТО,ГАЙ,РАСЕНГАН' )
+
+		},
+
+		'fandom survives wiki outage'( $ ) {
+
+			$bog_filword_words_mock( $, {
+				'/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: 'naruto' },
+				'/api/animes/20/roles': [ { roles: [ 'Main' ], character: { russian: 'Саске Учиха' } } ],
+			} )
+
+			$mol_assert_equal( $.$bog_filword_words.fandom( '20' ).join(), 'САСКЕ,УЧИХА' )
+
+		},
+
+		'fandoms list maps ids to russian titles'( $ ) {
+
+			$bog_filword_words_mock( $, {
+				'/api/animes?order=popularity&limit=50': [ { id: 20, russian: 'Наруто', name: 'Naruto' }, { id: 1, russian: '', name: 'Bebop' } ],
+			} )
+
+			$mol_assert_like( $.$bog_filword_words.fandoms( '' ), { 20: 'Наруто', 1: 'Bebop' } )
 
 		},
 

@@ -10737,20 +10737,62 @@ var $;
         static shiki() {
             return 'https://shikimori.io/api/';
         }
+        static shiki_gap() {
+            return 700;
+        }
+        static shiki_ttl() {
+            return 7 * 24 * 60 * 60 * 1000;
+        }
+        static shiki_tries() {
+            return 4;
+        }
+        static shiki_next = 0;
+        static shiki_slot([path, attempt]) {
+            const slot = Math.max(Date.now() + attempt * 2000, this.shiki_next);
+            this.shiki_next = slot + this.shiki_gap();
+            return slot;
+        }
+        static shiki_key(path) {
+            return 'bog_filword_shiki:' + path;
+        }
+        static shiki_save(path, data) {
+            this.$.$mol_state_local.value(this.shiki_key(path), { time: Date.now(), data });
+        }
+        static shiki_json(path) {
+            const cached = this.$.$mol_state_local.value(this.shiki_key(path));
+            if (cached && Date.now() - cached.time < this.shiki_ttl())
+                return cached.data;
+            for (let attempt = 0;; ++attempt) {
+                const delay = this.shiki_slot([path, attempt]) - Date.now();
+                if (delay > 0)
+                    this.$.$mol_wait_timeout(delay);
+                try {
+                    const data = this.$.$mol_fetch.json(this.shiki() + path);
+                    this.shiki_save(path, data);
+                    return data;
+                }
+                catch (error) {
+                    if ($mol_promise_like(error))
+                        $mol_fail_hidden(error);
+                    if (attempt + 1 >= this.shiki_tries())
+                        $mol_fail_hidden(error);
+                }
+            }
+        }
         static fandoms(query) {
             if (query)
                 this.$.$mol_wait_timeout(400);
             const params = new URLSearchParams({ order: 'popularity', limit: '50' });
             if (query)
                 params.set('search', query);
-            const list = this.$.$mol_fetch.json(this.shiki() + 'animes?' + params);
+            const list = this.shiki_json('animes?' + params);
             return Object.fromEntries(list.map(anime => [String(anime.id), anime.russian || anime.name]));
         }
         static fandom_info(id) {
-            return this.$.$mol_fetch.json(this.shiki() + `animes/${id}`);
+            return this.shiki_json(`animes/${id}`);
         }
         static heroes(id) {
-            const roles = this.$.$mol_fetch.json(this.shiki() + `animes/${id}/roles`);
+            const roles = this.shiki_json(`animes/${id}/roles`);
             const main = [];
             const rest = [];
             for (const role of roles) {
@@ -10820,6 +10862,26 @@ var $;
             const [heroes, terms] = $mol_wire_race(() => this.heroes(id), () => this.terms(id));
             return this.clean([...heroes, ...terms]);
         }
+        static fandom_safe(id) {
+            try {
+                return this.fandom(id);
+            }
+            catch (error) {
+                if ($mol_promise_like(error))
+                    $mol_fail_hidden(error);
+                return [];
+            }
+        }
+        static fandom_title(id) {
+            try {
+                return this.fandom_info(id).russian;
+            }
+            catch (error) {
+                if ($mol_promise_like(error))
+                    $mol_fail_hidden(error);
+                return '#' + id;
+            }
+        }
     }
     __decorate([
         $mol_mem
@@ -10827,6 +10889,15 @@ var $;
     __decorate([
         $mol_mem
     ], $bog_filword_words, "anime", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "shiki_slot", null);
+    __decorate([
+        $mol_action
+    ], $bog_filword_words, "shiki_save", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "shiki_json", null);
     __decorate([
         $mol_mem_key
     ], $bog_filword_words, "fandoms", null);
@@ -10845,6 +10916,12 @@ var $;
     __decorate([
         $mol_mem_key
     ], $bog_filword_words, "fandom", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "fandom_safe", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "fandom_title", null);
     $.$bog_filword_words = $bog_filword_words;
 })($ || ($ = {}));
 
@@ -11083,12 +11160,12 @@ var $;
                 const words = this.$.$bog_filword_words;
                 const found = words.fandoms(this.fandom_query());
                 const lost = this.fandoms().filter(id => !(id in found));
-                const titles = $mol_wire_race(...lost.map(id => () => words.fandom_info(id).russian));
+                const titles = $mol_wire_race(...lost.map(id => () => words.fandom_title(id)));
                 return { ...Object.fromEntries(lost.map((id, index) => [id, titles[index]])), ...found };
             }
             fandom_words() {
                 const words = this.$.$bog_filword_words;
-                const lists = $mol_wire_race(...this.fandoms().map(id => () => words.fandom(id)));
+                const lists = $mol_wire_race(...this.fandoms().map(id => () => words.fandom_safe(id)));
                 return this.weave(lists.map(list => $mol_array_shuffle(list)));
             }
             side_count() {

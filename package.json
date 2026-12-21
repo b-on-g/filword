@@ -1,6 +1,6 @@
 {
   "name": "bog_filword_app",
-  "version": "0.0.20261221172530",
+  "version": "0.0.20261221174021",
   "exports": {
     "node": {
       "import": "./node.mjs",

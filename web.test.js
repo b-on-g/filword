@@ -2199,6 +2199,52 @@ var $;
 var $;
 (function ($) {
     $mol_test({
+        async 'storage level'() {
+            // prevent async in tests
+            await $mol_wire_async($mol_storage).level();
+        }
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'local get set delete'() {
+            var key = '$mol_state_local_test:' + Math.random();
+            $mol_assert_equal($mol_state_local.value(key), null);
+            $mol_state_local.value(key, 123);
+            $mol_assert_equal($mol_state_local.value(key), 123);
+            $mol_state_local.value(key, null);
+            $mol_assert_equal($mol_state_local.value(key), null);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test_mocks.push(context => {
+        class $mol_state_local_mock extends $mol_state_local {
+            static state = {};
+            static value(key, next = this.state[key]) {
+                return this.state[key] = (next || null);
+            }
+        }
+        __decorate([
+            $mol_mem_key
+        ], $mol_state_local_mock, "value", null);
+        context.$mol_state_local = $mol_state_local_mock;
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
         'auto name'() {
             class Invalid extends $mol_error_mix {
             }
@@ -2246,21 +2292,27 @@ var $;
 var $;
 (function ($_1) {
     function $bog_filword_words_mock($, answers) {
+        const calls = {};
+        $.$mol_wait_timeout = function () { };
         $.$mol_fetch = class extends $.$mol_fetch {
             static json(input) {
                 const uri = new URL(String(input));
                 const key = uri.hostname.endsWith('fandom.com')
                     ? uri.hostname.split('.')[0] + ':' + uri.searchParams.get('cmtitle')
                     : uri.pathname + uri.search;
+                calls[key] = (calls[key] ?? 0) + 1;
                 const answer = answers[key];
                 if (answer === undefined)
                     return $mol_fail(new Error('offline: ' + key));
+                if (typeof answer === 'function')
+                    return answer(calls[key]);
                 return answer;
             }
         };
         $.$bog_filword_words = class extends $bog_filword_words {
             static $ = $;
         };
+        return calls;
     }
     $_1.$bog_filword_words_mock = $bog_filword_words_mock;
     $mol_test({
@@ -2300,6 +2352,48 @@ var $;
                 '/api/animes?order=popularity&limit=50': [{ id: 20, russian: 'Наруто', name: 'Naruto' }, { id: 1, russian: '', name: 'Bebop' }],
             });
             $mol_assert_like($.$bog_filword_words.fandoms(''), { 20: 'Наруто', 1: 'Bebop' });
+        },
+        'shikimori retries busy answers'($) {
+            const calls = $bog_filword_words_mock($, {
+                '/api/animes/20': (call) => call < 3
+                    ? $mol_fail(new Error('Too Many Requests'))
+                    : { russian: 'Наруто', name: 'Naruto', franchise: null },
+            });
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), 'Наруто');
+            $mol_assert_equal(calls['/api/animes/20'], 3);
+        },
+        'shikimori gives up after tries and fandom stays empty'($) {
+            const calls = $bog_filword_words_mock($, {});
+            $mol_assert_equal($.$bog_filword_words.fandom_safe('20').length, 0);
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), '#20');
+            $mol_assert_equal(calls['/api/animes/20/roles'], $bog_filword_words.shiki_tries());
+        },
+        'shikimori answers are kept in local storage'($) {
+            $bog_filword_words_mock($, {
+                '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null },
+            });
+            $.$bog_filword_words.fandom_title('20');
+            const saved = $.$mol_state_local.value('bog_filword_shiki:animes/20');
+            $mol_assert_equal(saved.data.russian, 'Наруто');
+        },
+        'shikimori is not asked when local storage knows'($) {
+            const calls = $bog_filword_words_mock($, {});
+            $.$mol_state_local.value('bog_filword_shiki:animes/20', { time: Date.now(), data: { russian: 'Блич' } });
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), 'Блич');
+            $mol_assert_equal(calls['/api/animes/20'], undefined);
+        },
+        'stale local storage is asked again'($) {
+            $bog_filword_words_mock($, { '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null } });
+            $.$mol_state_local.value('bog_filword_shiki:animes/20', { time: 0, data: { russian: 'Блич' } });
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), 'Наруто');
+        },
+        'shikimori calls are spaced'($) {
+            $bog_filword_words_mock($, {});
+            const words = $.$bog_filword_words;
+            const first = words.shiki_slot(['a', 0]);
+            const second = words.shiki_slot(['b', 0]);
+            $mol_assert_ok(second - first >= words.shiki_gap());
+            $mol_assert_equal(words.shiki_slot(['a', 0]), first);
         },
     });
 })($ || ($ = {}));
@@ -2897,52 +2991,6 @@ var $;
 
 ;
 "use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test({
-        async 'storage level'() {
-            // prevent async in tests
-            await $mol_wire_async($mol_storage).level();
-        }
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test({
-        'local get set delete'() {
-            var key = '$mol_state_local_test:' + Math.random();
-            $mol_assert_equal($mol_state_local.value(key), null);
-            $mol_state_local.value(key, 123);
-            $mol_assert_equal($mol_state_local.value(key), 123);
-            $mol_state_local.value(key, null);
-            $mol_assert_equal($mol_state_local.value(key), null);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test_mocks.push(context => {
-        class $mol_state_local_mock extends $mol_state_local {
-            static state = {};
-            static value(key, next = this.state[key]) {
-                return this.state[key] = (next || null);
-            }
-        }
-        __decorate([
-            $mol_mem_key
-        ], $mol_state_local_mock, "value", null);
-        context.$mol_state_local = $mol_state_local_mock;
-    });
-})($ || ($ = {}));
 
 ;
 "use strict";

@@ -772,7 +772,7 @@ declare namespace $ {
         static calc<Value>(value: Value): $mol_style_func<"calc", Value>;
         static vary<Name extends string, Value extends string>(name: Name, defaultValue?: Value): $mol_style_func<"var", Name | (Name | Value)[]>;
         static url<Href extends string>(href: Href): $mol_style_func<"url", string>;
-        static hsla(hue: number | $mol_style_func<'var'>, saturation: number, lightness: number, alpha: number): $mol_style_func<"hsla", (number | `${number}%` | $mol_style_func<"var", unknown>)[]>;
+        static hsla(hue: number | $mol_style_func<'var'>, saturation: number, lightness: number, alpha: number): $mol_style_func<"hsla", (number | $mol_style_func<"var", unknown> | `${number}%`)[]>;
         static clamp(min: $mol_style_unit_str<any>, mid: $mol_style_unit_str<any>, max: $mol_style_unit_str<any>): $mol_style_func<"clamp", `${number}${any}`[]>;
         static rgba(red: number | $mol_style_func<'var'>, green: number | $mol_style_func<'var'>, blue: number | $mol_style_func<'var'>, alpha: number | $mol_style_func<'var'>): $mol_style_func<"rgba", (number | $mol_style_func<"var", unknown>)[]>;
         static scale(zoom: number): $mol_style_func<"scale", number[]>;
@@ -1291,7 +1291,7 @@ declare namespace $ {
      * Theme css variables
      * @see https://mol.hyoo.ru/#!section=demos/demo=mol_textarea_demo
      */
-    const $mol_theme: Record<"image" | "line" | "text" | "field" | "focus" | "hue" | "back" | "hover" | "card" | "current" | "special" | "control" | "shade" | "spirit" | "hue_spread", $mol_style_func<"var", unknown>>;
+    const $mol_theme: Record<"image" | "line" | "text" | "field" | "focus" | "back" | "hover" | "card" | "current" | "special" | "control" | "shade" | "spirit" | "hue" | "hue_spread", $mol_style_func<"var", unknown>>;
 }
 
 declare namespace $ {
@@ -1302,7 +1302,7 @@ declare namespace $ {
      * Gap in CSS
      * @see https://page.hyoo.ru/#!=msdb74_bm7nsq
      */
-    let $mol_gap: Record<"text" | "blur" | "page" | "block" | "space" | "round" | "emoji", $mol_style_func<"var", unknown>>;
+    let $mol_gap: Record<"text" | "blur" | "page" | "block" | "emoji" | "round" | "space", $mol_style_func<"var", unknown>>;
 }
 
 declare namespace $ {
@@ -4214,7 +4214,7 @@ declare namespace $ {
     class $mol_fetch_response extends $mol_object {
         readonly native: Response;
         readonly request: $mol_fetch_request;
-        status(): "success" | "unknown" | "inform" | "redirect" | "wrong" | "failed";
+        status(): "unknown" | "success" | "inform" | "redirect" | "wrong" | "failed";
         code(): number;
         ok(): boolean;
         message(): string;
@@ -4273,6 +4273,14 @@ declare namespace $ {
         static slang(): string[];
         static anime(): string[];
         static shiki(): string;
+        static shiki_gap(): number;
+        static shiki_ttl(): number;
+        static shiki_tries(): number;
+        static shiki_next: number;
+        static shiki_slot([path, attempt]: readonly [string, number]): number;
+        static shiki_key(path: string): string;
+        static shiki_save(path: string, data: unknown): void;
+        static shiki_json(path: string): unknown;
         static fandoms(query: string): {
             [k: string]: string;
         };
@@ -4281,12 +4289,14 @@ declare namespace $ {
             name: string;
             franchise: string | null;
         };
-        static heroes(id: string): string[];
+        static heroes(id: string): readonly string[];
         static wikis(): Record<string, readonly [string, ...string[]]>;
         static wiki_uri(wiki: string, category: string, next: string): string;
         static wiki_titles([wiki, category]: readonly [string, string]): string[];
-        static terms(id: string): string[];
-        static fandom(id: string): string[];
+        static terms(id: string): readonly string[];
+        static fandom(id: string): readonly string[];
+        static fandom_safe(id: string): readonly string[];
+        static fandom_title(id: string): string;
     }
 }
 

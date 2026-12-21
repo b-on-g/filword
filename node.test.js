@@ -10728,20 +10728,62 @@ var $;
         static shiki() {
             return 'https://shikimori.io/api/';
         }
+        static shiki_gap() {
+            return 700;
+        }
+        static shiki_ttl() {
+            return 7 * 24 * 60 * 60 * 1000;
+        }
+        static shiki_tries() {
+            return 4;
+        }
+        static shiki_next = 0;
+        static shiki_slot([path, attempt]) {
+            const slot = Math.max(Date.now() + attempt * 2000, this.shiki_next);
+            this.shiki_next = slot + this.shiki_gap();
+            return slot;
+        }
+        static shiki_key(path) {
+            return 'bog_filword_shiki:' + path;
+        }
+        static shiki_save(path, data) {
+            this.$.$mol_state_local.value(this.shiki_key(path), { time: Date.now(), data });
+        }
+        static shiki_json(path) {
+            const cached = this.$.$mol_state_local.value(this.shiki_key(path));
+            if (cached && Date.now() - cached.time < this.shiki_ttl())
+                return cached.data;
+            for (let attempt = 0;; ++attempt) {
+                const delay = this.shiki_slot([path, attempt]) - Date.now();
+                if (delay > 0)
+                    this.$.$mol_wait_timeout(delay);
+                try {
+                    const data = this.$.$mol_fetch.json(this.shiki() + path);
+                    this.shiki_save(path, data);
+                    return data;
+                }
+                catch (error) {
+                    if ($mol_promise_like(error))
+                        $mol_fail_hidden(error);
+                    if (attempt + 1 >= this.shiki_tries())
+                        $mol_fail_hidden(error);
+                }
+            }
+        }
         static fandoms(query) {
             if (query)
                 this.$.$mol_wait_timeout(400);
             const params = new URLSearchParams({ order: 'popularity', limit: '50' });
             if (query)
                 params.set('search', query);
-            const list = this.$.$mol_fetch.json(this.shiki() + 'animes?' + params);
+            const list = this.shiki_json('animes?' + params);
             return Object.fromEntries(list.map(anime => [String(anime.id), anime.russian || anime.name]));
         }
         static fandom_info(id) {
-            return this.$.$mol_fetch.json(this.shiki() + `animes/${id}`);
+            return this.shiki_json(`animes/${id}`);
         }
         static heroes(id) {
-            const roles = this.$.$mol_fetch.json(this.shiki() + `animes/${id}/roles`);
+            const roles = this.shiki_json(`animes/${id}/roles`);
             const main = [];
             const rest = [];
             for (const role of roles) {
@@ -10811,6 +10853,26 @@ var $;
             const [heroes, terms] = $mol_wire_race(() => this.heroes(id), () => this.terms(id));
             return this.clean([...heroes, ...terms]);
         }
+        static fandom_safe(id) {
+            try {
+                return this.fandom(id);
+            }
+            catch (error) {
+                if ($mol_promise_like(error))
+                    $mol_fail_hidden(error);
+                return [];
+            }
+        }
+        static fandom_title(id) {
+            try {
+                return this.fandom_info(id).russian;
+            }
+            catch (error) {
+                if ($mol_promise_like(error))
+                    $mol_fail_hidden(error);
+                return '#' + id;
+            }
+        }
     }
     __decorate([
         $mol_mem
@@ -10818,6 +10880,15 @@ var $;
     __decorate([
         $mol_mem
     ], $bog_filword_words, "anime", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "shiki_slot", null);
+    __decorate([
+        $mol_action
+    ], $bog_filword_words, "shiki_save", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "shiki_json", null);
     __decorate([
         $mol_mem_key
     ], $bog_filword_words, "fandoms", null);
@@ -10836,6 +10907,12 @@ var $;
     __decorate([
         $mol_mem_key
     ], $bog_filword_words, "fandom", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "fandom_safe", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "fandom_title", null);
     $.$bog_filword_words = $bog_filword_words;
 })($ || ($ = {}));
 
@@ -11074,12 +11151,12 @@ var $;
                 const words = this.$.$bog_filword_words;
                 const found = words.fandoms(this.fandom_query());
                 const lost = this.fandoms().filter(id => !(id in found));
-                const titles = $mol_wire_race(...lost.map(id => () => words.fandom_info(id).russian));
+                const titles = $mol_wire_race(...lost.map(id => () => words.fandom_title(id)));
                 return { ...Object.fromEntries(lost.map((id, index) => [id, titles[index]])), ...found };
             }
             fandom_words() {
                 const words = this.$.$bog_filword_words;
-                const lists = $mol_wire_race(...this.fandoms().map(id => () => words.fandom(id)));
+                const lists = $mol_wire_race(...this.fandoms().map(id => () => words.fandom_safe(id)));
                 return this.weave(lists.map(list => $mol_array_shuffle(list)));
             }
             side_count() {
@@ -13794,6 +13871,127 @@ var $;
 ;
 "use strict";
 var $;
+(function ($) {
+    $mol_test({
+        async 'storage level'() {
+            // prevent async in tests
+            await $mol_wire_async($mol_storage).level();
+        }
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'const returns stored value'() {
+            const foo = { bar: $mol_const(Math.random()) };
+            $mol_assert_equal(foo.bar(), foo.bar());
+            $mol_assert_equal(foo.bar(), foo.bar['()']);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    class TestClass extends Uint8Array {
+    }
+    $mol_test({
+        'Uint8Array vs itself'() {
+            $mol_assert_ok($mol_compare_array(new Uint8Array, new Uint8Array));
+            $mol_assert_ok($mol_compare_array(new Uint8Array([0]), new Uint8Array([0])));
+            $mol_assert_not($mol_compare_array(new Uint8Array([0]), new Uint8Array([1])));
+        },
+        'Uint8Array vs subclassed array'() {
+            $mol_assert_not($mol_compare_array(new Uint8Array, new TestClass));
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'decode utf8 string'() {
+            const str = 'Hello, ΧΨΩЫ';
+            const encoded = new Uint8Array([72, 101, 108, 108, 111, 44, 32, 206, 167, 206, 168, 206, 169, 208, 171]);
+            $mol_assert_equal($mol_charset_decode(encoded), str);
+            $mol_assert_equal($mol_charset_decode(encoded, 'utf8'), str);
+        },
+        'decode empty string'() {
+            const encoded = new Uint8Array([]);
+            $mol_assert_equal($mol_charset_decode(encoded), '');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'encode empty'() {
+            $mol_assert_equal($mol_charset_encode(''), new Uint8Array([]));
+        },
+        'encode 1 octet'() {
+            $mol_assert_equal($mol_charset_encode('F'), new Uint8Array([0x46]));
+        },
+        'encode 2 octet'() {
+            $mol_assert_equal($mol_charset_encode('Б'), new Uint8Array([0xd0, 0x91]));
+        },
+        'encode 3 octet'() {
+            $mol_assert_equal($mol_charset_encode('ह'), new Uint8Array([0xe0, 0xa4, 0xb9]));
+        },
+        'encode 4 octet'() {
+            $mol_assert_equal($mol_charset_encode('𐍈'), new Uint8Array([0xf0, 0x90, 0x8d, 0x88]));
+        },
+        'encode surrogate pair'() {
+            $mol_assert_equal($mol_charset_encode('😀'), new Uint8Array([0xf0, 0x9f, 0x98, 0x80]));
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'local get set delete'() {
+            var key = '$mol_state_local_test:' + Math.random();
+            $mol_assert_equal($mol_state_local.value(key), null);
+            $mol_state_local.value(key, 123);
+            $mol_assert_equal($mol_state_local.value(key), 123);
+            $mol_state_local.value(key, null);
+            $mol_assert_equal($mol_state_local.value(key), null);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test_mocks.push(context => {
+        class $mol_state_local_mock extends $mol_state_local {
+            static state = {};
+            static value(key, next = this.state[key]) {
+                return this.state[key] = (next || null);
+            }
+        }
+        __decorate([
+            $mol_mem_key
+        ], $mol_state_local_mock, "value", null);
+        context.$mol_state_local = $mol_state_local_mock;
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
 (function ($_1) {
     var $$;
     (function ($$) {
@@ -13810,21 +14008,27 @@ var $;
 var $;
 (function ($_1) {
     function $bog_filword_words_mock($, answers) {
+        const calls = {};
+        $.$mol_wait_timeout = function () { };
         $.$mol_fetch = class extends $.$mol_fetch {
             static json(input) {
                 const uri = new URL(String(input));
                 const key = uri.hostname.endsWith('fandom.com')
                     ? uri.hostname.split('.')[0] + ':' + uri.searchParams.get('cmtitle')
                     : uri.pathname + uri.search;
+                calls[key] = (calls[key] ?? 0) + 1;
                 const answer = answers[key];
                 if (answer === undefined)
                     return $mol_fail(new Error('offline: ' + key));
+                if (typeof answer === 'function')
+                    return answer(calls[key]);
                 return answer;
             }
         };
         $.$bog_filword_words = class extends $bog_filword_words {
             static $ = $;
         };
+        return calls;
     }
     $_1.$bog_filword_words_mock = $bog_filword_words_mock;
     $mol_test({
@@ -13864,6 +14068,48 @@ var $;
                 '/api/animes?order=popularity&limit=50': [{ id: 20, russian: 'Наруто', name: 'Naruto' }, { id: 1, russian: '', name: 'Bebop' }],
             });
             $mol_assert_like($.$bog_filword_words.fandoms(''), { 20: 'Наруто', 1: 'Bebop' });
+        },
+        'shikimori retries busy answers'($) {
+            const calls = $bog_filword_words_mock($, {
+                '/api/animes/20': (call) => call < 3
+                    ? $mol_fail(new Error('Too Many Requests'))
+                    : { russian: 'Наруто', name: 'Naruto', franchise: null },
+            });
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), 'Наруто');
+            $mol_assert_equal(calls['/api/animes/20'], 3);
+        },
+        'shikimori gives up after tries and fandom stays empty'($) {
+            const calls = $bog_filword_words_mock($, {});
+            $mol_assert_equal($.$bog_filword_words.fandom_safe('20').length, 0);
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), '#20');
+            $mol_assert_equal(calls['/api/animes/20/roles'], $bog_filword_words.shiki_tries());
+        },
+        'shikimori answers are kept in local storage'($) {
+            $bog_filword_words_mock($, {
+                '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null },
+            });
+            $.$bog_filword_words.fandom_title('20');
+            const saved = $.$mol_state_local.value('bog_filword_shiki:animes/20');
+            $mol_assert_equal(saved.data.russian, 'Наруто');
+        },
+        'shikimori is not asked when local storage knows'($) {
+            const calls = $bog_filword_words_mock($, {});
+            $.$mol_state_local.value('bog_filword_shiki:animes/20', { time: Date.now(), data: { russian: 'Блич' } });
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), 'Блич');
+            $mol_assert_equal(calls['/api/animes/20'], undefined);
+        },
+        'stale local storage is asked again'($) {
+            $bog_filword_words_mock($, { '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null } });
+            $.$mol_state_local.value('bog_filword_shiki:animes/20', { time: 0, data: { russian: 'Блич' } });
+            $mol_assert_equal($.$bog_filword_words.fandom_title('20'), 'Наруто');
+        },
+        'shikimori calls are spaced'($) {
+            $bog_filword_words_mock($, {});
+            const words = $.$bog_filword_words;
+            const first = words.shiki_slot(['a', 0]);
+            const second = words.shiki_slot(['b', 0]);
+            $mol_assert_ok(second - first >= words.shiki_gap());
+            $mol_assert_equal(words.shiki_slot(['a', 0]), first);
         },
     });
 })($ || ($ = {}));
@@ -14034,19 +14280,6 @@ var $;
             Foo.two = 3;
             $mol_assert_equal(Foo.two, 3);
             $mol_assert_equal(Foo.two, 3);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test({
-        'const returns stored value'() {
-            const foo = { bar: $mol_const(Math.random()) };
-            $mol_assert_equal(foo.bar(), foo.bar());
-            $mol_assert_equal(foo.bar(), foo.bar['()']);
         },
     });
 })($ || ($ = {}));
@@ -14448,114 +14681,6 @@ var $;
 
 ;
 "use strict";
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test({
-        async 'storage level'() {
-            // prevent async in tests
-            await $mol_wire_async($mol_storage).level();
-        }
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    class TestClass extends Uint8Array {
-    }
-    $mol_test({
-        'Uint8Array vs itself'() {
-            $mol_assert_ok($mol_compare_array(new Uint8Array, new Uint8Array));
-            $mol_assert_ok($mol_compare_array(new Uint8Array([0]), new Uint8Array([0])));
-            $mol_assert_not($mol_compare_array(new Uint8Array([0]), new Uint8Array([1])));
-        },
-        'Uint8Array vs subclassed array'() {
-            $mol_assert_not($mol_compare_array(new Uint8Array, new TestClass));
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test({
-        'decode utf8 string'() {
-            const str = 'Hello, ΧΨΩЫ';
-            const encoded = new Uint8Array([72, 101, 108, 108, 111, 44, 32, 206, 167, 206, 168, 206, 169, 208, 171]);
-            $mol_assert_equal($mol_charset_decode(encoded), str);
-            $mol_assert_equal($mol_charset_decode(encoded, 'utf8'), str);
-        },
-        'decode empty string'() {
-            const encoded = new Uint8Array([]);
-            $mol_assert_equal($mol_charset_decode(encoded), '');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test({
-        'encode empty'() {
-            $mol_assert_equal($mol_charset_encode(''), new Uint8Array([]));
-        },
-        'encode 1 octet'() {
-            $mol_assert_equal($mol_charset_encode('F'), new Uint8Array([0x46]));
-        },
-        'encode 2 octet'() {
-            $mol_assert_equal($mol_charset_encode('Б'), new Uint8Array([0xd0, 0x91]));
-        },
-        'encode 3 octet'() {
-            $mol_assert_equal($mol_charset_encode('ह'), new Uint8Array([0xe0, 0xa4, 0xb9]));
-        },
-        'encode 4 octet'() {
-            $mol_assert_equal($mol_charset_encode('𐍈'), new Uint8Array([0xf0, 0x90, 0x8d, 0x88]));
-        },
-        'encode surrogate pair'() {
-            $mol_assert_equal($mol_charset_encode('😀'), new Uint8Array([0xf0, 0x9f, 0x98, 0x80]));
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test({
-        'local get set delete'() {
-            var key = '$mol_state_local_test:' + Math.random();
-            $mol_assert_equal($mol_state_local.value(key), null);
-            $mol_state_local.value(key, 123);
-            $mol_assert_equal($mol_state_local.value(key), 123);
-            $mol_state_local.value(key, null);
-            $mol_assert_equal($mol_state_local.value(key), null);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_test_mocks.push(context => {
-        class $mol_state_local_mock extends $mol_state_local {
-            static state = {};
-            static value(key, next = this.state[key]) {
-                return this.state[key] = (next || null);
-            }
-        }
-        __decorate([
-            $mol_mem_key
-        ], $mol_state_local_mock, "value", null);
-        context.$mol_state_local = $mol_state_local_mock;
-    });
-})($ || ($ = {}));
 
 ;
 "use strict";

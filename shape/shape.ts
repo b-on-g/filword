@@ -6,6 +6,9 @@ namespace $ {
 		return [ radius * Math.sin( angle ), .1 - radius * Math.cos( angle ) ] as const
 	} )
 
+	const ear_left = [ [ -.78, -1.02 ], [ -.88, .1 ], [ -.15, -.25 ] ] as const
+	const ear_right = ear_left.map( ([ x, y ])=> [ -x, y ] as const )
+
 	function inside( poly: readonly ( readonly [ number, number ] )[], x: number, y: number ) {
 
 		let hit = false
@@ -29,6 +32,9 @@ namespace $ {
 		cross: ( x: number, y: number )=> Math.abs( x ) <= .36 || Math.abs( y ) <= .36,
 		triangle: ( x: number, y: number )=> Math.abs( x ) <= ( y + 1 ) / 2 + .05,
 		star: ( x: number, y: number )=> inside( star, x, y ),
+		cat: ( x: number, y: number )=> ( x / .95 ) ** 2 + ( ( y - .28 ) / .72 ) ** 2 <= 1
+			|| inside( ear_left, x, y )
+			|| inside( ear_right, x, y ),
 	}
 
 	export type $bog_filword_shape_name = keyof typeof $bog_filword_shape_all

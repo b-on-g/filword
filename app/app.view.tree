@@ -23,11 +23,11 @@ $bog_filword_app $mol_page
 						anime @ \Аниме
 						slang @ \Сленг
 						fandom @ \Фандом
-				<= Fandom $mol_select
-					value? <=> fandom? \20
+				<= Fandom $mol_select_list
+					value? <=> fandoms? /string
 					dictionary <= fandom_dictionary *
-					filter_pattern? <=> fandom_query? \
-					filter_hint @ \Найти аниме..
+					filter_pattern? => fandom_query?
+					pick_hint @ \Добавить аниме
 				<= Shape $mol_switch
 					value? <=> shape? \square
 					options *
@@ -38,6 +38,7 @@ $bog_filword_app $mol_page
 						cross \✚
 						triangle \▲
 						star \★
+						cat \🐱
 				<= Size_box $mol_view
 					sub /
 						<= Size_title $mol_view

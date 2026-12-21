@@ -2,6 +2,20 @@ namespace $.$$ {
 
 	export class $bog_filword_app extends $.$bog_filword_app {
 
+		weave( lists: readonly ( readonly string[] )[] ) {
+
+			const woven = [] as string[]
+			const longest = Math.max( 0, ... lists.map( list => list.length ) )
+
+			for( let index = 0; index < longest; ++index ) {
+				for( const list of lists ) {
+					if( index < list.length ) woven.push( list[ index ] )
+				}
+			}
+
+			return woven
+		}
+
 		theme_dark() {
 			return this.$.$mol_print.active() ? '$mol_theme_light' : super.theme_dark()
 		}
@@ -14,8 +28,9 @@ namespace $.$$ {
 			return this.arg( 'topic', next ) ?? super.topic()
 		}
 
-		fandom( next?: string ) {
-			return this.arg( 'fandom', next ) ?? super.fandom()
+		fandoms( next?: readonly string[] ) {
+			const arg = this.arg( 'fandoms', next?.join( ',' ) )
+			return arg === undefined ? [ '20' ] : arg.split( ',' ).filter( Boolean )
 		}
 
 		shape( next?: string ) {
@@ -33,10 +48,18 @@ namespace $.$$ {
 
 		@ $mol_mem
 		fandom_dictionary() {
-			const fandom = this.fandom()
-			const found = this.$.$bog_filword_words.fandoms( this.fandom_query() )
-			if( fandom in found ) return found
-			return { [ fandom ]: this.$.$bog_filword_words.fandom_info( fandom ).russian, ... found }
+			const words = this.$.$bog_filword_words
+			const found = words.fandoms( this.fandom_query() )
+			const lost = this.fandoms().filter( id => !( id in found ) )
+			const titles = $mol_wire_race( ... lost.map( id => ()=> words.fandom_info( id ).russian ) )
+			return { ... Object.fromEntries( lost.map( ( id, index )=> [ id, titles[ index ] ] ) ), ... found }
+		}
+
+		@ $mol_mem
+		fandom_words() {
+			const words = this.$.$bog_filword_words
+			const lists = $mol_wire_race( ... this.fandoms().map( id => ()=> words.fandom( id ) ) )
+			return this.weave( lists.map( list => $mol_array_shuffle( list ) ) )
 		}
 
 		side_count() {
@@ -65,16 +88,10 @@ namespace $.$$ {
 			switch( this.topic() ) {
 				case 'anime': return anime
 				case 'slang': return slang
-				case 'fandom': return [ ... $mol_array_shuffle( words.fandom( this.fandom() ) ), ... anime ]
+				case 'fandom': return [ ... this.fandom_words(), ... anime ]
 			}
 
-			const mix = [] as string[]
-			for( let index = 0; index < Math.max( anime.length, slang.length ); ++index ) {
-				if( index < anime.length ) mix.push( anime[ index ] )
-				if( index < slang.length ) mix.push( slang[ index ] )
-			}
-
-			return mix
+			return this.weave([ anime, slang ])
 		}
 
 		@ $mol_mem

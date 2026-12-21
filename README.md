@@ -4,11 +4,11 @@
 
 https://b-on-g.github.io/filword/
 
-Настройки живут в адресе, ссылкой можно поделиться: `#!topic=fandom/fandom=20/shape=heart/size=14`.
+Настройки живут в адресе, ссылкой можно поделиться: `#!topic=fandom/fandoms=20%2C269/shape=heart/size=14`.
 
 - `topic`: `mix`, `anime`, `slang`, `fandom`
-- `fandom`: id аниме на [Шикимори](https://shikimori.io/)
-- `shape`: `square`, `circle`, `heart`, `diamond`, `cross`, `triangle`, `star`
+- `fandoms`: id аниме на [Шикимори](https://shikimori.io/) через запятую
+- `shape`: `square`, `circle`, `heart`, `diamond`, `cross`, `triangle`, `star`, `cat`
 - `size`: сторона от 5 до 20
 
 Слова:

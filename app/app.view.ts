@@ -51,14 +51,14 @@ namespace $.$$ {
 			const words = this.$.$bog_filword_words
 			const found = words.fandoms( this.fandom_query() )
 			const lost = this.fandoms().filter( id => !( id in found ) )
-			const titles = $mol_wire_race( ... lost.map( id => ()=> words.fandom_info( id ).russian ) )
+			const titles = $mol_wire_race( ... lost.map( id => ()=> words.fandom_title( id ) ) )
 			return { ... Object.fromEntries( lost.map( ( id, index )=> [ id, titles[ index ] ] ) ), ... found }
 		}
 
 		@ $mol_mem
 		fandom_words() {
 			const words = this.$.$bog_filword_words
-			const lists = $mol_wire_race( ... this.fandoms().map( id => ()=> words.fandom( id ) ) )
+			const lists = $mol_wire_race( ... this.fandoms().map( id => ()=> words.fandom_safe( id ) ) )
 			return this.weave( lists.map( list => $mol_array_shuffle( list ) ) )
 		}
 

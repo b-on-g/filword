@@ -2,14 +2,20 @@ namespace $ {
 
 	export function $bog_filword_words_mock( $: $, answers: Record< string, unknown > ) {
 
+		const calls = {} as Record< string, number >
+
+		$.$mol_wait_timeout = function() {}
+
 		$.$mol_fetch = class extends $.$mol_fetch {
 			static override json( input: RequestInfo ) {
 				const uri = new URL( String( input ) )
 				const key = uri.hostname.endsWith( 'fandom.com' )
 					? uri.hostname.split( '.' )[0] + ':' + uri.searchParams.get( 'cmtitle' )
 					: uri.pathname + uri.search
+				calls[ key ] = ( calls[ key ] ?? 0 ) + 1
 				const answer = answers[ key ]
 				if( answer === undefined ) return $mol_fail( new Error( 'offline: ' + key ) )
+				if( typeof answer === 'function' ) return answer( calls[ key ] )
 				return answer
 			}
 		}
@@ -18,6 +24,7 @@ namespace $ {
 			static override $ = $
 		}
 
+		return calls
 	}
 
 	$mol_test({
@@ -74,6 +81,74 @@ namespace $ {
 			} )
 
 			$mol_assert_like( $.$bog_filword_words.fandoms( '' ), { 20: 'Наруто', 1: 'Bebop' } )
+
+		},
+
+		'shikimori retries busy answers'( $ ) {
+
+			const calls = $bog_filword_words_mock( $, {
+				'/api/animes/20': ( call: number )=> call < 3
+					? $mol_fail( new Error( 'Too Many Requests' ) )
+					: { russian: 'Наруто', name: 'Naruto', franchise: null },
+			} )
+
+			$mol_assert_equal( $.$bog_filword_words.fandom_title( '20' ), 'Наруто' )
+			$mol_assert_equal( calls[ '/api/animes/20' ], 3 )
+
+		},
+
+		'shikimori gives up after tries and fandom stays empty'( $ ) {
+
+			const calls = $bog_filword_words_mock( $, {} )
+
+			$mol_assert_equal( $.$bog_filword_words.fandom_safe( '20' ).length, 0 )
+			$mol_assert_equal( $.$bog_filword_words.fandom_title( '20' ), '#20' )
+			$mol_assert_equal( calls[ '/api/animes/20/roles' ], $bog_filword_words.shiki_tries() )
+
+		},
+
+		'shikimori answers are kept in local storage'( $ ) {
+
+			$bog_filword_words_mock( $, {
+				'/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null },
+			} )
+
+			$.$bog_filword_words.fandom_title( '20' )
+
+			const saved = $.$mol_state_local.value( 'bog_filword_shiki:animes/20' ) as { data: { russian: string } }
+			$mol_assert_equal( saved.data.russian, 'Наруто' )
+
+		},
+
+		'shikimori is not asked when local storage knows'( $ ) {
+
+			const calls = $bog_filword_words_mock( $, {} )
+			$.$mol_state_local.value( 'bog_filword_shiki:animes/20', { time: Date.now(), data: { russian: 'Блич' } } )
+
+			$mol_assert_equal( $.$bog_filword_words.fandom_title( '20' ), 'Блич' )
+			$mol_assert_equal( calls[ '/api/animes/20' ], undefined )
+
+		},
+
+		'stale local storage is asked again'( $ ) {
+
+			$bog_filword_words_mock( $, { '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null } } )
+			$.$mol_state_local.value( 'bog_filword_shiki:animes/20', { time: 0, data: { russian: 'Блич' } } )
+
+			$mol_assert_equal( $.$bog_filword_words.fandom_title( '20' ), 'Наруто' )
+
+		},
+
+		'shikimori calls are spaced'( $ ) {
+
+			$bog_filword_words_mock( $, {} )
+
+			const words = $.$bog_filword_words
+			const first = words.shiki_slot([ 'a', 0 ])
+			const second = words.shiki_slot([ 'b', 0 ])
+
+			$mol_assert_ok( second - first >= words.shiki_gap() )
+			$mol_assert_equal( words.shiki_slot([ 'a', 0 ]), first )
 
 		},
 

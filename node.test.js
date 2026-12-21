@@ -6459,6 +6459,291 @@ var $;
 })($ || ($ = {}));
 
 ;
+	($.$mol_svg) = class $mol_svg extends ($.$mol_view) {
+		dom_name(){
+			return "svg";
+		}
+		dom_name_space(){
+			return "http://www.w3.org/2000/svg";
+		}
+		font_size(){
+			return 16;
+		}
+		font_family(){
+			return "";
+		}
+		style_size(){
+			return {};
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /** Base SVG component to display SVG images or icons. */
+        class $mol_svg extends $.$mol_svg {
+            computed_style() {
+                const win = this.$.$mol_dom_context;
+                const style = win.getComputedStyle(this.dom_node());
+                if (!style['font-size'])
+                    $mol_state_time.now(0);
+                return style;
+            }
+            font_size() {
+                return parseInt(this.computed_style()['font-size']) || 16;
+            }
+            font_family() {
+                return this.computed_style()['font-family'];
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_svg.prototype, "computed_style", null);
+        __decorate([
+            $mol_mem
+        ], $mol_svg.prototype, "font_size", null);
+        __decorate([
+            $mol_mem
+        ], $mol_svg.prototype, "font_family", null);
+        $$.$mol_svg = $mol_svg;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_svg_root) = class $mol_svg_root extends ($.$mol_svg) {
+		view_box(){
+			return "0 0 100 100";
+		}
+		aspect(){
+			return "xMidYMid";
+		}
+		dom_name(){
+			return "svg";
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"viewBox": (this.view_box()), 
+				"preserveAspectRatio": (this.aspect())
+			};
+		}
+	};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/svg/root/root.view.css", "[mol_svg_root] {\n\toverflow: hidden;\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+	($.$mol_svg_path) = class $mol_svg_path extends ($.$mol_svg) {
+		geometry(){
+			return "";
+		}
+		dom_name(){
+			return "path";
+		}
+		attr(){
+			return {...(super.attr()), "d": (this.geometry())};
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon) = class $mol_icon extends ($.$mol_svg_root) {
+		path(){
+			return "";
+		}
+		Path(){
+			const obj = new this.$.$mol_svg_path();
+			(obj.geometry) = () => ((this.path()));
+			return obj;
+		}
+		view_box(){
+			return "0 0 24 24";
+		}
+		minimal_width(){
+			return 16;
+		}
+		minimal_height(){
+			return 16;
+		}
+		sub(){
+			return [(this.Path())];
+		}
+	};
+	($mol_mem(($.$mol_icon.prototype), "Path"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/icon/icon.view.css", "[mol_icon] {\n\tfill: currentColor;\n\tstroke: none;\n\twidth: 1em;\n\theight: 1.5em;\n\tflex: 0 0 auto;\n\tvertical-align: top;\n\tdisplay: inline-block;\n\tfilter: drop-shadow(0px 1px 1px var(--mol_theme_back));\n\ttransform-origin: center;\n}\n\n[mol_icon_path] {\n\ttransform-origin: center;\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_tick) = class $mol_icon_tick extends ($.$mol_icon) {
+		path(){
+			return "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_check_box) = class $mol_check_box extends ($.$mol_check) {
+		Icon(){
+			const obj = new this.$.$mol_icon_tick();
+			return obj;
+		}
+	};
+	($mol_mem(($.$mol_check_box.prototype), "Icon"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/check/box/box.view.css", "[mol_check_box_icon] {\n\tborder-radius: var(--mol_gap_round);\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_line);\n\tcolor: var(--mol_theme_shade);\n\theight: 1rem;\n\talign-self: center;\n}\n\n[mol_check]:not([mol_check_checked]) > [mol_check_box_icon] {\n\tfill: transparent;\n}\n\n[mol_check]:not([disabled]) > [mol_check_box_icon] {\n\tbackground: var(--mol_theme_field);\n\tcolor: var(--mol_theme_text);\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    /**
+     * Localisation in $mol framework
+     * @see https://mol.hyoo.ru/#!section=docs/=s5aqnb_odub8l
+     */
+    class $mol_locale extends $mol_object {
+        static lang_default() {
+            return 'en';
+        }
+        static lang(next) {
+            return this.$.$mol_state_local.value('locale', next) || $mol_dom_context.navigator.language.replace(/-.*/, '') || this.lang_default();
+        }
+        static langs_rtl() {
+            return ['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ug', 'sd'];
+        }
+        static direction() {
+            const lang = this.lang();
+            let direction;
+            try {
+                direction = new Intl.Locale(lang).getTextInfo().direction;
+            }
+            catch (e) {
+                $mol_fail_log(e);
+            }
+            return direction ?? (this.langs_rtl().includes(lang) ? 'rtl' : 'ltr');
+        }
+        static source(lang) {
+            return JSON.parse(this.$.$mol_file.relative(`web.locale=${lang}.json`).text().toString());
+        }
+        static texts(lang, next) {
+            if (next)
+                return next;
+            try {
+                return this.source(lang).valueOf();
+            }
+            catch (error) {
+                if ($mol_fail_catch(error)) {
+                    const def = this.lang_default();
+                    if (lang === def)
+                        throw error;
+                }
+            }
+            return {};
+        }
+        static text(key) {
+            const lang = this.lang();
+            const target = this.texts(lang)[key];
+            if (target)
+                return target;
+            this.warn(key);
+            const en = this.texts('en')[key];
+            if (!en)
+                return key;
+            return en;
+        }
+        static warn(key) {
+            console.warn(`Not translated to "${this.lang()}": ${key}`);
+            return null;
+        }
+    }
+    __decorate([
+        $mol_mem
+    ], $mol_locale, "lang_default", null);
+    __decorate([
+        $mol_mem
+    ], $mol_locale, "lang", null);
+    __decorate([
+        $mol_mem
+    ], $mol_locale, "direction", null);
+    __decorate([
+        $mol_mem_key
+    ], $mol_locale, "source", null);
+    __decorate([
+        $mol_mem_key
+    ], $mol_locale, "texts", null);
+    __decorate([
+        $mol_mem_key
+    ], $mol_locale, "text", null);
+    __decorate([
+        $mol_mem_key
+    ], $mol_locale, "warn", null);
+    $.$mol_locale = $mol_locale;
+})($ || ($ = {}));
+
+;
+	($.$mol_button_major) = class $mol_button_major extends ($.$mol_button_minor) {
+		theme(){
+			return "$mol_theme_base";
+		}
+	};
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/button/major/major.view.css", "[mol_button_major] {\n\tbackground-color: var(--mol_theme_back);\n\tcolor: var(--mol_theme_text);\n}\n");
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
 	($.$mol_check_list) = class $mol_check_list extends ($.$mol_view) {
 		option_checked(id, next){
 			if(next !== undefined) return next;
@@ -6657,108 +6942,253 @@ var $;
 })($ || ($ = {}));
 
 ;
+	($.$mol_ghost) = class $mol_ghost extends ($.$mol_view) {
+		Sub(){
+			const obj = new this.$.$mol_view();
+			return obj;
+		}
+	};
+	($mol_mem(($.$mol_ghost.prototype), "Sub"));
+
+
+;
+"use strict";
+
+
+;
 "use strict";
 var $;
 (function ($) {
-    /**
-     * Localisation in $mol framework
-     * @see https://mol.hyoo.ru/#!section=docs/=s5aqnb_odub8l
-     */
-    class $mol_locale extends $mol_object {
-        static lang_default() {
-            return 'en';
-        }
-        static lang(next) {
-            return this.$.$mol_state_local.value('locale', next) || $mol_dom_context.navigator.language.replace(/-.*/, '') || this.lang_default();
-        }
-        static langs_rtl() {
-            return ['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ug', 'sd'];
-        }
-        static direction() {
-            const lang = this.lang();
-            let direction;
-            try {
-                direction = new Intl.Locale(lang).getTextInfo().direction;
+    var $$;
+    (function ($$) {
+        /**
+         * Mixin view logic to DOM node of another component.
+         */
+        class $mol_ghost extends $.$mol_ghost {
+            dom_node_external(next) {
+                return this.Sub().dom_node(next);
             }
-            catch (e) {
-                $mol_fail_log(e);
+            dom_node_actual() {
+                this.dom_node();
+                const node = this.Sub().dom_node_actual();
+                const attr = this.attr();
+                const style = this.style();
+                const fields = this.field();
+                $mol_dom_render_attributes(node, attr);
+                $mol_dom_render_styles(node, style);
+                $mol_dom_render_fields(node, fields);
+                return node;
             }
-            return direction ?? (this.langs_rtl().includes(lang) ? 'rtl' : 'ltr');
-        }
-        static source(lang) {
-            return JSON.parse(this.$.$mol_file.relative(`web.locale=${lang}.json`).text().toString());
-        }
-        static texts(lang, next) {
-            if (next)
-                return next;
-            try {
-                return this.source(lang).valueOf();
-            }
-            catch (error) {
-                if ($mol_fail_catch(error)) {
-                    const def = this.lang_default();
-                    if (lang === def)
-                        throw error;
+            dom_tree() {
+                const Sub = this.Sub();
+                const node = Sub.dom_tree();
+                try {
+                    this.dom_node_actual();
+                    this.auto();
                 }
+                catch (error) {
+                    $mol_fail_log(error);
+                }
+                return node;
             }
-            return {};
+            title() {
+                return this.Sub().title();
+            }
+            minimal_width() {
+                return this.Sub().minimal_width();
+            }
+            minimal_height() {
+                return this.Sub().minimal_height();
+            }
         }
-        static text(key) {
-            const lang = this.lang();
-            const target = this.texts(lang)[key];
-            if (target)
-                return target;
-            this.warn(key);
-            const en = this.texts('en')[key];
-            if (!en)
-                return key;
-            return en;
-        }
-        static warn(key) {
-            console.warn(`Not translated to "${this.lang()}": ${key}`);
-            return null;
-        }
-    }
-    __decorate([
-        $mol_mem
-    ], $mol_locale, "lang_default", null);
-    __decorate([
-        $mol_mem
-    ], $mol_locale, "lang", null);
-    __decorate([
-        $mol_mem
-    ], $mol_locale, "direction", null);
-    __decorate([
-        $mol_mem_key
-    ], $mol_locale, "source", null);
-    __decorate([
-        $mol_mem_key
-    ], $mol_locale, "texts", null);
-    __decorate([
-        $mol_mem_key
-    ], $mol_locale, "text", null);
-    __decorate([
-        $mol_mem_key
-    ], $mol_locale, "warn", null);
-    $.$mol_locale = $mol_locale;
+        __decorate([
+            $mol_mem
+        ], $mol_ghost.prototype, "dom_node_actual", null);
+        $$.$mol_ghost = $mol_ghost;
+    })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
 ;
-	($.$mol_svg) = class $mol_svg extends ($.$mol_view) {
-		dom_name(){
-			return "svg";
-		}
-		dom_name_space(){
-			return "http://www.w3.org/2000/svg";
-		}
-		font_size(){
-			return 16;
-		}
-		font_family(){
+	($.$mol_follower) = class $mol_follower extends ($.$mol_ghost) {
+		transform(){
 			return "";
 		}
-		style_size(){
-			return {};
+		Anchor(){
+			const obj = new this.$.$mol_view();
+			return obj;
+		}
+		align(){
+			return [-.5, -.5];
+		}
+		offset(){
+			return [0, 0];
+		}
+		style(){
+			return {...(super.style()), "transform": (this.transform())};
+		}
+	};
+	($mol_mem(($.$mol_follower.prototype), "Anchor"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Marker on top of another component with tracking of its position.
+         */
+        class $mol_follower extends $.$mol_follower {
+            pos() {
+                const self_rect = this.view_rect();
+                const prev = $mol_wire_probe(() => this.pos());
+                const anchor_rect = this.Anchor()?.view_rect();
+                if (!anchor_rect)
+                    return null;
+                const size = this.$.$mol_window.size();
+                const offset = this.offset();
+                const align = this.align();
+                const width = self_rect?.width ?? 0;
+                const height = self_rect?.height ?? 0;
+                let left = Math.floor(+width * align[0]
+                    + anchor_rect.left
+                    + offset[0] * anchor_rect.width);
+                const base_left = (prev?.left ?? 0) - (self_rect?.left ?? 0);
+                left = Math.max(0, Math.min(left, size.width - width)) + base_left;
+                let top = Math.floor(+height * align[1]
+                    + anchor_rect.top
+                    + offset[1] * anchor_rect.height);
+                const base_top = (prev?.top ?? 0) - (self_rect?.top ?? 0);
+                top = Math.max(0, Math.min(top, size.height - height)) + base_top;
+                return { left, top };
+            }
+            locale() { return this.$.$mol_locale; }
+            transform() {
+                const pos = this.pos();
+                if (!pos)
+                    return 'scale(0)';
+                const { left, top } = pos;
+                return `translate( ${left}px, ${top}px )`;
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_follower.prototype, "pos", null);
+        __decorate([
+            $mol_mem
+        ], $mol_follower.prototype, "transform", null);
+        $$.$mol_follower = $mol_follower;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/follower/follower.view.css", "[mol_follower] {\n\tposition: absolute;\n\ttop: 0;\n\tleft: 0;\n\ttransition: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_pop) = class $mol_pop extends ($.$mol_view) {
+		align(){
+			return "bottom_center";
+		}
+		bubble(){
+			return null;
+		}
+		Anchor(){
+			return null;
+		}
+		bubble_offset(){
+			return [0, 1];
+		}
+		bubble_align(){
+			return [0, 0];
+		}
+		anchor_visible(){
+			return false;
+		}
+		bubble_content(){
+			return [];
+		}
+		height_max(){
+			return 9999;
+		}
+		Bubble(){
+			const obj = new this.$.$mol_pop_bubble();
+			(obj.visible) = () => ((this.anchor_visible()));
+			(obj.content) = () => ((this.bubble_content()));
+			(obj.height_max) = () => ((this.height_max()));
+			return obj;
+		}
+		Follower(){
+			const obj = new this.$.$mol_follower();
+			(obj.offset) = () => ((this.bubble_offset()));
+			(obj.align) = () => ((this.bubble_align()));
+			(obj.Anchor) = () => ((this.Anchor()));
+			(obj.Sub) = () => ((this.Bubble()));
+			return obj;
+		}
+		showed(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		align_vert(){
+			return "";
+		}
+		align_hor(){
+			return "";
+		}
+		direction(){
+			return "ltr";
+		}
+		align_enriched(){
+			return (this.align());
+		}
+		prefer(){
+			return "vert";
+		}
+		auto(){
+			return [(this.bubble())];
+		}
+		sub(){
+			return [(this.Anchor())];
+		}
+		sub_visible(){
+			return [(this.Anchor()), (this.Follower())];
+		}
+	};
+	($mol_mem(($.$mol_pop.prototype), "Bubble"));
+	($mol_mem(($.$mol_pop.prototype), "Follower"));
+	($mol_mem(($.$mol_pop.prototype), "showed"));
+	($.$mol_pop_bubble) = class $mol_pop_bubble extends ($.$mol_view) {
+		content(){
+			return [];
+		}
+		height_max(){
+			return 9999;
+		}
+		visible(){
+			return false;
+		}
+		sub(){
+			return (this.content());
+		}
+		style(){
+			return {...(super.style()), "maxHeight": (this.height_max())};
+		}
+		attr(){
+			return {
+				...(super.attr()), 
+				"mol_pop_bubble_visible": (this.visible()), 
+				"tabindex": 0, 
+				"popover": "manual"
+			};
 		}
 	};
 
@@ -6773,61 +7203,1917 @@ var $;
 (function ($) {
     var $$;
     (function ($$) {
-        /** Base SVG component to display SVG images or icons. */
-        class $mol_svg extends $.$mol_svg {
-            computed_style() {
-                const win = this.$.$mol_dom_context;
-                const style = win.getComputedStyle(this.dom_node());
-                if (!style['font-size'])
-                    $mol_state_time.now(0);
-                return style;
+        /**
+         * `Bubble` that can be shown anchored to `Anchor` element.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_pop_demo
+         */
+        class $mol_pop extends $.$mol_pop {
+            showed(next = false) {
+                this.focused();
+                return next;
             }
-            font_size() {
-                return parseInt(this.computed_style()['font-size']) || 16;
+            anchor_visible() {
+                const rect = this.Anchor().view_rect();
+                if (!rect)
+                    return false;
+                const size = this.$.$mol_window.size();
+                return rect.top > 0 && rect.left > 0 && rect.bottom <= size.height && rect.right <= size.width;
             }
-            font_family() {
-                return this.computed_style()['font-family'];
+            sub_visible() {
+                return [
+                    this.Anchor(),
+                    ...this.showed() ? [this.Follower()] : [],
+                ];
+            }
+            height_max() {
+                const viewport = this.$.$mol_window.size();
+                const rect_bubble = this.view_rect();
+                const align = this.align_vert();
+                if (align === 'bottom')
+                    return (viewport.height - rect_bubble.bottom);
+                if (align === 'top')
+                    return rect_bubble.top;
+                return 0;
+            }
+            align() {
+                switch (this.prefer()) {
+                    case 'hor': return `${this.align_hor()}_${this.align_vert()}`;
+                    case 'vert': return `${this.align_vert()}_${this.align_hor()}`;
+                    default: return this.prefer();
+                }
+            }
+            align_vert() {
+                const rect_pop = this.view_rect();
+                if (!rect_pop)
+                    return 'suspense';
+                const viewport = this.$.$mol_window.size();
+                return rect_pop.top > viewport.height / 2 ? 'top' : 'bottom';
+            }
+            align_hor() {
+                const rect_pop = this.view_rect();
+                if (!rect_pop)
+                    return 'suspense';
+                const viewport = this.$.$mol_window.size();
+                return rect_pop.left > viewport.width / 2 ? 'left' : 'right';
+            }
+            direction() { return this.$.$mol_locale.direction(); }
+            align_enriched() {
+                const align = this.align();
+                const rtl = this.direction() === 'rtl';
+                const start = rtl ? 'right' : 'left';
+                const end = rtl ? 'left' : 'right';
+                return align.replace('start', start).replace('end', end);
+            }
+            bubble_offset() {
+                const tags = new Set(this.align_enriched().split('_'));
+                if (tags.has('suspense'))
+                    return [0, 0];
+                const hor = tags.has('right') ? 'right' : tags.has('left') ? 'left' : 'center';
+                const vert = tags.has('bottom') ? 'bottom' : tags.has('top') ? 'top' : 'center';
+                if ([...tags][0] === hor) {
+                    return [
+                        { left: 0, center: .5, right: 1 }[hor],
+                        { top: 1, center: .5, bottom: 0 }[vert],
+                    ];
+                }
+                else {
+                    return [
+                        { left: 1, center: .5, right: 0 }[hor],
+                        { top: 0, center: .5, bottom: 1 }[vert],
+                    ];
+                }
+            }
+            bubble_align() {
+                const tags = new Set(this.align_enriched().split('_'));
+                if (tags.has('suspense'))
+                    return [-.5, -.5];
+                const hor = tags.has('right') ? 'right' : tags.has('left') ? 'left' : 'center';
+                const vert = tags.has('bottom') ? 'bottom' : tags.has('top') ? 'top' : 'center';
+                return [
+                    { left: -1, center: -.5, right: 0, suspense: -.5 }[hor],
+                    { top: -1, center: -.5, bottom: 0, suspense: -.5 }[vert],
+                ];
+            }
+            bubble() {
+                if (!this.showed())
+                    return;
+                this.Bubble().dom_node().showPopover?.();
             }
         }
         __decorate([
             $mol_mem
-        ], $mol_svg.prototype, "computed_style", null);
+        ], $mol_pop.prototype, "showed", null);
         __decorate([
             $mol_mem
-        ], $mol_svg.prototype, "font_size", null);
+        ], $mol_pop.prototype, "anchor_visible", null);
         __decorate([
             $mol_mem
-        ], $mol_svg.prototype, "font_family", null);
-        $$.$mol_svg = $mol_svg;
+        ], $mol_pop.prototype, "sub_visible", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "height_max", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "align", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "align_vert", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "align_hor", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "bubble_offset", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "bubble_align", null);
+        __decorate([
+            $mol_mem
+        ], $mol_pop.prototype, "bubble", null);
+        $$.$mol_pop = $mol_pop;
     })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
 ;
-	($.$mol_svg_root) = class $mol_svg_root extends ($.$mol_svg) {
-		view_box(){
-			return "0 0 100 100";
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/pop/pop.view.css", "@keyframes mol_pop_show {\n\tfrom {\n\t\topacity: 0;\n\t}\n}\n\n[mol_pop] {\n\tposition: relative;\n\tdisplay: inline-flex;\n}\n\n[mol_pop_bubble] {\n\tborder: none;\n\tpadding: 0;\n\tmargin: 0;\n\tcolor: var(--mol_theme_text);\n\tbox-shadow: 0 0 1rem hsla(0,0%,0%,.5);\n\tborder-radius: var(--mol_gap_round);\n\tposition: fixed;\n\tz-index: var(--mol_layer_popup);\n\tbackground: var(--mol_theme_back);\n\t/* overflow: hidden;\n\toverflow-y: scroll;\n\toverflow-y: overlay; */\n\tword-break: normal;\n\twidth: max-content;\n\t/* height: max-content; */\n\tflex-direction: column;\n\tmax-width: 100vw;\n\tmax-height: 80vw;\n\tcontain: paint;\n\ttransition-property: opacity;\n\t/* Safari ios layer fix, https://t.me/mam_mol/170017 */\n\ttransform: translateZ(0);\n\tanimation: mol_pop_show .1s ease-in;\n}\n\n[mol_pop_bubble]:where(:not([mol_pop_bubble_visible])) {\n\tvisibility: hidden;\n}\n\n:where( [mol_pop_bubble] > * ) {\n\tbackground: var(--mol_theme_card);\n}\n\n[mol_pop_bubble][mol_scroll] {\n\tbackground: var(--mol_theme_back);\n}\n\n[mol_pop_bubble]:focus {\n\toutline: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_pick) = class $mol_pick extends ($.$mol_pop) {
+		keydown(next){
+			if(next !== undefined) return next;
+			return null;
 		}
-		aspect(){
-			return "xMidYMid";
+		trigger_enabled(){
+			return true;
+		}
+		clicks(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		trigger_content(){
+			return [(this.title())];
+		}
+		hint(){
+			return "";
+		}
+		Trigger(){
+			const obj = new this.$.$mol_check();
+			(obj.minimal_width) = () => (40);
+			(obj.minimal_height) = () => (40);
+			(obj.enabled) = () => ((this.trigger_enabled()));
+			(obj.checked) = (next) => ((this.showed(next)));
+			(obj.clicks) = (next) => ((this.clicks(next)));
+			(obj.sub) = () => ((this.trigger_content()));
+			(obj.hint) = () => ((this.hint()));
+			return obj;
+		}
+		event(){
+			return {...(super.event()), "keydown": (next) => (this.keydown(next))};
+		}
+		Anchor(){
+			return (this.Trigger());
+		}
+	};
+	($mol_mem(($.$mol_pick.prototype), "keydown"));
+	($mol_mem(($.$mol_pick.prototype), "clicks"));
+	($mol_mem(($.$mol_pick.prototype), "Trigger"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Pop-up display and hide by mouse click, also hide by unfocus.
+         * Based on [mol_pop](https://mol.hyoo.ru/#!section=demos/demo=mol_pop_demo) component.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_pick_demo
+         */
+        class $mol_pick extends $.$mol_pick {
+            keydown(event) {
+                if (!this.trigger_enabled())
+                    return;
+                if (event.defaultPrevented)
+                    return;
+                if (event.keyCode === $mol_keyboard_code.escape) {
+                    if (!this.showed())
+                        return;
+                    event.preventDefault();
+                    this.showed(false);
+                }
+            }
+        }
+        $$.$mol_pick = $mol_pick;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/pick/pick.view.css", "[mol_pick_trigger] {\n\talign-items: center;\n\tflex-grow: 1;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_paragraph) = class $mol_paragraph extends ($.$mol_view) {
+		line_height(){
+			return 24;
+		}
+		letter_width(){
+			return 7;
+		}
+		width_limit(){
+			return +Infinity;
+		}
+		row_width(){
+			return 0;
+		}
+		sub(){
+			return [(this.title())];
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        class $mol_paragraph extends $.$mol_paragraph {
+            maximal_width() {
+                let width = 0;
+                const letter = this.letter_width();
+                for (const kid of this.sub()) {
+                    if (!kid)
+                        continue;
+                    if (kid instanceof $mol_view) {
+                        width += kid.maximal_width();
+                    }
+                    else if (typeof kid !== 'object') {
+                        width += String(kid).length * letter;
+                    }
+                }
+                return width;
+            }
+            width_limit() {
+                return this.$.$mol_window.size().width;
+            }
+            minimal_width() {
+                return this.letter_width();
+            }
+            row_width() {
+                return Math.max(Math.min(this.width_limit(), this.maximal_width()), this.letter_width());
+            }
+            minimal_height() {
+                return Math.max(1, Math.ceil(this.maximal_width() / this.row_width())) * this.line_height();
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_paragraph.prototype, "maximal_width", null);
+        __decorate([
+            $mol_mem
+        ], $mol_paragraph.prototype, "row_width", null);
+        __decorate([
+            $mol_mem
+        ], $mol_paragraph.prototype, "minimal_height", null);
+        $$.$mol_paragraph = $mol_paragraph;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/paragraph/paragraph.view.css", ":where([mol_paragraph]) {\n\tmargin: 0;\n\tmax-width: 100%;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_dimmer) = class $mol_dimmer extends ($.$mol_paragraph) {
+		parts(){
+			return [];
+		}
+		string(id){
+			return "";
+		}
+		haystack(){
+			return "";
+		}
+		needle(){
+			return "";
+		}
+		sub(){
+			return (this.parts());
+		}
+		Low(id){
+			const obj = new this.$.$mol_paragraph();
+			(obj.sub) = () => ([(this.string(id))]);
+			return obj;
+		}
+		High(id){
+			const obj = new this.$.$mol_paragraph();
+			(obj.sub) = () => ([(this.string(id))]);
+			return obj;
+		}
+	};
+	($mol_mem_key(($.$mol_dimmer.prototype), "Low"));
+	($mol_mem_key(($.$mol_dimmer.prototype), "High"));
+
+
+;
+"use strict";
+
+;
+"use strict";
+
+;
+"use strict";
+
+;
+"use strict";
+
+;
+"use strict";
+var $;
+(function ($) {
+    let x = /x/[Symbol.matchAll];
+    /** Type safe reguar expression builder */
+    class $mol_regexp extends RegExp {
+        groups;
+        /** Prefer to use $mol_regexp.from */
+        constructor(source, flags = 'gsu', groups = []) {
+            super(source, flags);
+            this.groups = groups;
+        }
+        *[Symbol.matchAll](str) {
+            const index = this.lastIndex;
+            this.lastIndex = 0;
+            try {
+                while (this.lastIndex < str.length) {
+                    const found = this.exec(str);
+                    if (!found)
+                        break;
+                    yield found;
+                }
+            }
+            finally {
+                this.lastIndex = index;
+            }
+        }
+        /** Parses input and returns found capture groups or null */
+        [Symbol.match](str) {
+            const res = [...this[Symbol.matchAll](str)].filter(r => r.groups).map(r => r[0]);
+            if (!res.length)
+                return null;
+            return res;
+        }
+        /** Splits string by regexp edges */
+        [Symbol.split](str) {
+            const res = [];
+            let token_last = null;
+            for (let token of this[Symbol.matchAll](str)) {
+                if (token.groups && (token_last ? token_last.groups : true))
+                    res.push('');
+                res.push(token[0]);
+                token_last = token;
+            }
+            if (!res.length)
+                res.push('');
+            return res;
+        }
+        test(str) {
+            return Boolean(str.match(this));
+        }
+        exec(str) {
+            const from = this.lastIndex;
+            if (from >= str.length)
+                return null;
+            const res = super.exec(str);
+            if (res === null) {
+                this.lastIndex = str.length;
+                if (!str)
+                    return null;
+                return Object.assign([str.slice(from)], {
+                    index: from,
+                    input: str,
+                });
+            }
+            if (from === this.lastIndex) {
+                $mol_fail(new Error('Captured empty substring'));
+            }
+            const groups = {};
+            const skipped = str.slice(from, this.lastIndex - res[0].length);
+            if (skipped) {
+                this.lastIndex = this.lastIndex - res[0].length;
+                return Object.assign([skipped], {
+                    index: from,
+                    input: res.input,
+                });
+            }
+            for (let i = 0; i < this.groups.length; ++i) {
+                const group = this.groups[i];
+                groups[group] = groups[group] || res[i + 1] || '';
+            }
+            return Object.assign(res, { groups });
+        }
+        generate(params) {
+            return null;
+        }
+        get native() {
+            return new RegExp(this.source, this.flags);
+        }
+        /** Makes regexp that greedy repeats this pattern with delimiter */
+        static separated(chunk, sep) {
+            return $mol_regexp.from([
+                $mol_regexp.repeat_greedy([[chunk], sep], 0),
+                chunk,
+            ]);
+        }
+        /** Makes regexp that non-greedy repeats this pattern from min to max count */
+        static repeat(source, min = 0, max = Number.POSITIVE_INFINITY) {
+            const regexp = $mol_regexp.from(source);
+            const upper = Number.isFinite(max) ? max : '';
+            const str = `(?:${regexp.source}){${min},${upper}}?`;
+            const regexp2 = new $mol_regexp(str, regexp.flags, regexp.groups);
+            regexp2.generate = params => {
+                const res = regexp.generate(params);
+                if (res)
+                    return res;
+                if (min > 0)
+                    return res;
+                return '';
+            };
+            return regexp2;
+        }
+        /** Makes regexp that greedy repeats this pattern from min to max count */
+        static repeat_greedy(source, min = 0, max = Number.POSITIVE_INFINITY) {
+            const regexp = $mol_regexp.from(source);
+            const upper = Number.isFinite(max) ? max : '';
+            const str = `(?:${regexp.source}){${min},${upper}}`;
+            const regexp2 = new $mol_regexp(str, regexp.flags, regexp.groups);
+            regexp2.generate = params => {
+                const res = regexp.generate(params);
+                if (res)
+                    return res;
+                if (min > 0)
+                    return res;
+                return '';
+            };
+            return regexp2;
+        }
+        /** Makes regexp that match any of options */
+        static vary(sources, flags = 'gsu') {
+            const groups = [];
+            const chunks = sources.map(source => {
+                const regexp = $mol_regexp.from(source);
+                groups.push(...regexp.groups);
+                return regexp.source;
+            });
+            return new $mol_regexp(`(?:${chunks.join('|')})`, flags, groups);
+        }
+        /** Makes regexp that allow absent of this pattern */
+        static optional(source) {
+            return $mol_regexp.repeat_greedy(source, 0, 1);
+        }
+        /** Makes regexp that look ahead for pattern */
+        static force_after(source) {
+            const regexp = $mol_regexp.from(source);
+            return new $mol_regexp(`(?=${regexp.source})`, regexp.flags, regexp.groups);
+        }
+        /** Makes regexp that look ahead for pattern */
+        static forbid_after(source) {
+            const regexp = $mol_regexp.from(source);
+            return new $mol_regexp(`(?!${regexp.source})`, regexp.flags, regexp.groups);
+        }
+        /** Converts some js values to regexp */
+        static from(source, { ignoreCase, multiline } = {
+            ignoreCase: false,
+            multiline: false,
+        }) {
+            let flags = 'gsu';
+            if (multiline)
+                flags += 'm';
+            if (ignoreCase)
+                flags += 'i';
+            if (typeof source === 'number') {
+                const src = `\\u{${source.toString(16)}}`;
+                const regexp = new $mol_regexp(src, flags);
+                regexp.generate = () => src;
+                return regexp;
+            }
+            if (typeof source === 'string') {
+                const src = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regexp = new $mol_regexp(src, flags);
+                regexp.generate = () => source;
+                return regexp;
+            }
+            else if (source instanceof $mol_regexp) {
+                const regexp = new $mol_regexp(source.source, flags, source.groups);
+                regexp.generate = params => source.generate(params);
+                return regexp;
+            }
+            if (source instanceof RegExp) {
+                const test = new RegExp('|' + source.source);
+                const groups = Array.from({ length: test.exec('').length - 1 }, (_, i) => String(i + 1));
+                const regexp = new $mol_regexp(source.source, source.flags, groups);
+                regexp.generate = () => '';
+                return regexp;
+            }
+            if (Array.isArray(source)) {
+                const patterns = source.map(src => Array.isArray(src)
+                    ? $mol_regexp.optional(src)
+                    : $mol_regexp.from(src));
+                const chunks = patterns.map(pattern => pattern.source);
+                const groups = [];
+                let index = 0;
+                for (const pattern of patterns) {
+                    for (let group of pattern.groups) {
+                        if (Number(group) >= 0) {
+                            groups.push(String(index++));
+                        }
+                        else {
+                            groups.push(group);
+                        }
+                    }
+                }
+                const regexp = new $mol_regexp(chunks.join(''), flags, groups);
+                regexp.generate = params => {
+                    let res = '';
+                    for (const pattern of patterns) {
+                        let sub = pattern.generate(params);
+                        if (sub === null)
+                            return '';
+                        res += sub;
+                    }
+                    return res;
+                };
+                return regexp;
+            }
+            else {
+                const groups = [];
+                const chunks = Object.keys(source).map(name => {
+                    groups.push(name);
+                    const regexp = $mol_regexp.from(source[name]);
+                    groups.push(...regexp.groups);
+                    return `(${regexp.source})`;
+                });
+                const regexp = new $mol_regexp(`(?:${chunks.join('|')})`, flags, groups);
+                const validator = new RegExp('^' + regexp.source + '$', flags);
+                regexp.generate = (params) => {
+                    for (let option in source) {
+                        if (option in params) {
+                            if (typeof params[option] === 'boolean') {
+                                if (!params[option])
+                                    continue;
+                            }
+                            else {
+                                const str = String(params[option]);
+                                if (str.match(validator))
+                                    return str;
+                                $mol_fail(new Error(`Wrong param: ${option}=${str}`));
+                            }
+                        }
+                        else {
+                            if (typeof source[option] !== 'object')
+                                continue;
+                        }
+                        const res = $mol_regexp.from(source[option]).generate(params);
+                        if (res)
+                            return res;
+                    }
+                    return null;
+                };
+                return regexp;
+            }
+        }
+        /** Makes regexp which includes only unicode category */
+        static unicode_only(...category) {
+            return new $mol_regexp(`\\p{${category.join('=')}}`);
+        }
+        /** Makes regexp which excludes unicode category */
+        static unicode_except(...category) {
+            return new $mol_regexp(`\\P{${category.join('=')}}`);
+        }
+        static char_range(from, to) {
+            return new $mol_regexp(`${$mol_regexp.from(from).source}-${$mol_regexp.from(to).source}`);
+        }
+        static char_only(...allowed) {
+            const regexp = allowed.map(f => $mol_regexp.from(f).source).join('');
+            return new $mol_regexp(`[${regexp}]`);
+        }
+        static char_except(...forbidden) {
+            const regexp = forbidden.map(f => $mol_regexp.from(f).source).join('');
+            return new $mol_regexp(`[^${regexp}]`);
+        }
+        static decimal_only = $mol_regexp.from(/\d/gsu);
+        static decimal_except = $mol_regexp.from(/\D/gsu);
+        static latin_only = $mol_regexp.from(/\w/gsu);
+        static latin_except = $mol_regexp.from(/\W/gsu);
+        static space_only = $mol_regexp.from(/\s/gsu);
+        static space_except = $mol_regexp.from(/\S/gsu);
+        static word_break_only = $mol_regexp.from(/\b/gsu);
+        static word_break_except = $mol_regexp.from(/\B/gsu);
+        static tab = $mol_regexp.from(/\t/gsu);
+        static slash_back = $mol_regexp.from(/\\/gsu);
+        static nul = $mol_regexp.from(/\0/gsu);
+        static char_any = $mol_regexp.from(/./gsu);
+        static begin = $mol_regexp.from(/^/gsu);
+        static end = $mol_regexp.from(/$/gsu);
+        static or = $mol_regexp.from(/|/gsu);
+        static line_end = $mol_regexp.from({
+            win_end: [['\r'], '\n'],
+            mac_end: '\r',
+        });
+    }
+    $.$mol_regexp = $mol_regexp;
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Output text with dimmed mismatched substrings.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_dimmer_demo
+         */
+        class $mol_dimmer extends $.$mol_dimmer {
+            parts() {
+                const needle = this.needle();
+                if (needle.length < 2)
+                    return [this.haystack()];
+                let chunks = [];
+                let strings = this.strings();
+                for (let index = 0; index < strings.length; index++) {
+                    if (strings[index] === '')
+                        continue;
+                    chunks.push((index % 2) ? this.High(index) : this.Low(index));
+                }
+                return chunks;
+            }
+            strings() {
+                const options = this.needle().split(/\s+/g).filter(Boolean);
+                if (!options.length)
+                    return [this.haystack()];
+                const variants = { ...options };
+                const regexp = $mol_regexp.from({ needle: variants }, { ignoreCase: true });
+                return this.haystack().split(regexp);
+            }
+            string(index) {
+                return this.strings()[index];
+            }
+            *view_find(check, path = []) {
+                if (check(this, this.haystack())) {
+                    yield [...path, this];
+                }
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_dimmer.prototype, "strings", null);
+        $$.$mol_dimmer = $mol_dimmer;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/dimmer/dimmer.view.css", "[mol_dimmer] {\n\tdisplay: block;\n\tmax-width: 100%;\n}\n\n[mol_dimmer_low] {\n\tdisplay: inline;\n\topacity: 0.8;\n}\n\n[mol_dimmer_high] {\n\tdisplay: inline;\n\tcolor: var(--mol_theme_focus);\n\ttext-shadow: 0 0;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_nav) = class $mol_nav extends ($.$mol_plugin) {
+		event_key(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		cycle(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		mod_ctrl(){
+			return false;
+		}
+		mod_shift(){
+			return false;
+		}
+		mod_alt(){
+			return false;
+		}
+		keys_x(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		keys_y(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		current_x(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		current_y(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_up(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_down(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_left(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_right(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event(){
+			return {...(super.event()), "keydown": (next) => (this.event_key(next))};
+		}
+	};
+	($mol_mem(($.$mol_nav.prototype), "event_key"));
+	($mol_mem(($.$mol_nav.prototype), "cycle"));
+	($mol_mem(($.$mol_nav.prototype), "keys_x"));
+	($mol_mem(($.$mol_nav.prototype), "keys_y"));
+	($mol_mem(($.$mol_nav.prototype), "current_x"));
+	($mol_mem(($.$mol_nav.prototype), "current_y"));
+	($mol_mem(($.$mol_nav.prototype), "event_up"));
+	($mol_mem(($.$mol_nav.prototype), "event_down"));
+	($mol_mem(($.$mol_nav.prototype), "event_left"));
+	($mol_mem(($.$mol_nav.prototype), "event_right"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Plugin which can navigate in list of items
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_nav_demo
+         */
+        class $mol_nav extends $.$mol_nav {
+            event_key(event) {
+                if (!event)
+                    return event;
+                if (event.defaultPrevented)
+                    return;
+                if (this.mod_ctrl() && !event.ctrlKey)
+                    return;
+                if (this.mod_shift() && !event.shiftKey)
+                    return;
+                if (this.mod_alt() && !event.altKey)
+                    return;
+                switch (event.keyCode) {
+                    case $mol_keyboard_code.up: return this.event_up(event);
+                    case $mol_keyboard_code.down: return this.event_down(event);
+                    case $mol_keyboard_code.left: return this.event_left(event);
+                    case $mol_keyboard_code.right: return this.event_right(event);
+                    case $mol_keyboard_code.pageUp: return this.event_up(event);
+                    case $mol_keyboard_code.pageDown: return this.event_down(event);
+                }
+            }
+            event_up(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_y();
+                if (keys.length < 1)
+                    return;
+                const index_y = this.index_y();
+                const index_old = index_y === null ? 0 : index_y;
+                const index_new = (index_old + keys.length - 1) % keys.length;
+                event.preventDefault();
+                if (index_old === 0 && !this.cycle())
+                    return;
+                this.current_y(this.keys_y()[index_new]);
+            }
+            event_down(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_y();
+                if (keys.length < 1)
+                    return;
+                const index_y = this.index_y();
+                const index_old = index_y === null ? keys.length - 1 : index_y;
+                const index_new = (index_old + 1) % keys.length;
+                event.preventDefault();
+                if (index_new === 0 && !this.cycle())
+                    return;
+                this.current_y(this.keys_y()[index_new]);
+            }
+            event_left(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_x();
+                if (keys.length < 1)
+                    return;
+                const index_x = this.index_x();
+                const index_old = index_x === null ? 0 : index_x;
+                const index_new = (index_old + keys.length - 1) % keys.length;
+                event.preventDefault();
+                if (index_old === 0 && !this.cycle())
+                    return;
+                this.current_x(this.keys_x()[index_new]);
+            }
+            event_right(event) {
+                if (!event)
+                    return event;
+                const keys = this.keys_x();
+                if (keys.length < 1)
+                    return;
+                const index_x = this.index_x();
+                const index_old = index_x === null ? keys.length - 1 : index_x;
+                const index_new = (index_old + 1) % keys.length;
+                event.preventDefault();
+                if (index_new === 0 && !this.cycle())
+                    return;
+                this.current_x(this.keys_x()[index_new]);
+            }
+            index_y() {
+                let index = this.keys_y().indexOf(this.current_y());
+                if (index < 0)
+                    return null;
+                return index;
+            }
+            index_x() {
+                let index = this.keys_x().indexOf(this.current_x());
+                if (index < 0)
+                    return null;
+                return index;
+            }
+        }
+        $$.$mol_nav = $mol_nav;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_list) = class $mol_list extends ($.$mol_view) {
+		gap_before(){
+			return 0;
+		}
+		Gap_before(){
+			const obj = new this.$.$mol_view();
+			(obj.style) = () => ({"paddingTop": (this.gap_before())});
+			return obj;
+		}
+		Empty(){
+			const obj = new this.$.$mol_view();
+			return obj;
+		}
+		gap_after(){
+			return 0;
+		}
+		Gap_after(){
+			const obj = new this.$.$mol_view();
+			(obj.style) = () => ({"paddingTop": (this.gap_after())});
+			return obj;
+		}
+		rows(){
+			return [
+				(this.Gap_before()), 
+				(this.Empty()), 
+				(this.Gap_after())
+			];
+		}
+		render_visible_only(){
+			return true;
+		}
+		render_over(){
+			return 0.1;
+		}
+		sub(){
+			return (this.rows());
+		}
+		item_height_min(id){
+			return 1;
+		}
+		item_width_min(id){
+			return 1;
+		}
+		view_window_shift(next){
+			if(next !== undefined) return next;
+			return 0;
+		}
+		view_window(){
+			return [0, 0];
+		}
+	};
+	($mol_mem(($.$mol_list.prototype), "Gap_before"));
+	($mol_mem(($.$mol_list.prototype), "Empty"));
+	($mol_mem(($.$mol_list.prototype), "Gap_after"));
+	($mol_mem(($.$mol_list.prototype), "view_window_shift"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    let cache = null;
+    function $mol_support_css_overflow_anchor() {
+        if (cache !== null)
+            return cache;
+        if (this.$mol_dom.navigator.platform === 'iPhone')
+            return cache = false;
+        if (this.$mol_dom.CSS?.supports('overflow-anchor:auto'))
+            return cache = true;
+        return false;
+    }
+    $.$mol_support_css_overflow_anchor = $mol_support_css_overflow_anchor;
+})($ || ($ = {}));
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * The list of rows with lazy/virtual rendering support based on `minimal_height` of rows.
+         * `mol_list` should contain only components that inherits `mol_view`. You should not place raw strings or numbers in list.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_list_demo
+         */
+        class $mol_list extends $.$mol_list {
+            sub() {
+                const rows = this.rows();
+                const next = (rows.length === 0) ? [this.Empty()] : rows;
+                const prev = $mol_mem_cached(() => this.sub());
+                const [start, end] = $mol_mem_cached(() => this.view_window()) ?? [0, 0];
+                if (prev && $mol_mem_cached(() => prev[start] !== next[start])) {
+                    const index = $mol_mem_cached(() => next.indexOf(prev[start])) ?? -1;
+                    if (index >= 0)
+                        this.view_window_shift(index - start);
+                }
+                return next;
+            }
+            render_visible_only() {
+                return this.$.$mol_support_css_overflow_anchor();
+            }
+            _view_window_last = [0, 0];
+            view_window(next) {
+                const kids = this.sub();
+                if (kids.length < 3)
+                    return [0, kids.length];
+                if (this.$.$mol_print.active())
+                    return [0, kids.length];
+                const rect = this.view_rect();
+                if (next)
+                    return next;
+                let [min, max] = $mol_mem_cached(() => this.view_window()) ?? this._view_window_last;
+                const shift = this.view_window_shift();
+                this.view_window_shift(0);
+                min += shift;
+                max += shift;
+                let max2 = max = Math.min(max, kids.length);
+                let min2 = min = Math.max(0, Math.min(min, max - 1));
+                const anchoring = this.render_visible_only();
+                const window_height = this.$.$mol_window.size().height + 40;
+                const over = Math.ceil(window_height * this.render_over());
+                const limit_top = -over;
+                const limit_bottom = window_height + over;
+                const gap_before = $mol_mem_cached(() => this.gap_before()) ?? 0;
+                const gap_after = $mol_mem_cached(() => this.gap_after()) ?? 0;
+                let top = Math.ceil(rect?.top ?? 0) + gap_before;
+                let bottom = Math.ceil(rect?.bottom ?? 0) - gap_after;
+                // change nothing when already covers all limits
+                if (top <= limit_top && bottom >= limit_bottom) {
+                    return [min2, max2];
+                }
+                // jumps when fully over limits
+                if (anchoring && ((bottom < limit_top) || (top > limit_bottom))) {
+                    min = 0;
+                    top = Math.ceil(rect?.top ?? 0);
+                    while (min < (kids.length - 1)) {
+                        const height = this.item_height_min(min);
+                        if (top + height >= limit_top)
+                            break;
+                        top += height;
+                        ++min;
+                    }
+                    min2 = min;
+                    max2 = max = min;
+                    bottom = top;
+                }
+                let top2 = top;
+                let bottom2 = bottom;
+                // force recalc min when overlapse top limit
+                if (anchoring && (top < limit_top) && (bottom < limit_bottom) && (max < kids.length)) {
+                    min2 = max;
+                    top2 = bottom;
+                }
+                // force recalc max when overlapse bottom limit
+                if ((bottom > limit_bottom) && (top > limit_top) && (min > 0)) {
+                    max2 = min;
+                    bottom2 = top;
+                }
+                // extend min to cover top limit
+                while (anchoring && ((top2 > limit_top) && (min2 > 0))) {
+                    --min2;
+                    top2 -= this.item_height_min(min2);
+                }
+                // extend max to cover bottom limit
+                while (bottom2 < limit_bottom && max2 < kids.length) {
+                    bottom2 += this.item_height_min(max2);
+                    ++max2;
+                }
+                return [min2, max2];
+            }
+            item_height_min(index) {
+                try {
+                    return this.sub()[index]?.minimal_height() ?? 0;
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    return 0;
+                }
+            }
+            row_width_min(index) {
+                try {
+                    return this.sub()[index]?.minimal_width() ?? 0;
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    return 0;
+                }
+            }
+            gap_before() {
+                let gap = 0;
+                const skipped = this.view_window()[0];
+                for (let i = 0; i < skipped; ++i)
+                    gap += this.item_height_min(i);
+                return gap;
+            }
+            gap_after() {
+                let gap = 0;
+                const from = this.view_window()[1];
+                const to = this.sub().length;
+                for (let i = from; i < to; ++i)
+                    gap += this.item_height_min(i);
+                return gap;
+            }
+            sub_visible() {
+                return [
+                    ...this.gap_before() ? [this.Gap_before()] : [],
+                    ...this.sub().slice(...this._view_window_last = this.view_window()),
+                    ...this.gap_after() ? [this.Gap_after()] : [],
+                ];
+            }
+            minimal_height() {
+                let height = 0;
+                const len = this.sub().length;
+                for (let i = 0; i < len; ++i)
+                    height += this.item_height_min(i);
+                return height;
+            }
+            minimal_width() {
+                let width = 0;
+                const len = this.sub().length;
+                for (let i = 0; i < len; ++i)
+                    width = Math.max(width, this.item_width_min(i));
+                return width;
+            }
+            force_render(path) {
+                const kids = this.rows();
+                const index = kids.findIndex(item => path.has(item));
+                if (index >= 0) {
+                    const win = this.view_window();
+                    if (index < win[0] || index >= win[1]) {
+                        this.view_window([this.render_visible_only() ? index : 0, index + 1]);
+                    }
+                    kids[index].force_render(path);
+                }
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "sub", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "view_window", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "gap_before", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "gap_after", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "sub_visible", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "minimal_height", null);
+        __decorate([
+            $mol_mem
+        ], $mol_list.prototype, "minimal_width", null);
+        $$.$mol_list = $mol_list;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/list/list.view.css", "[mol_list] {\n\twill-change: contents;\n\tdisplay: flex;\n\tflex-direction: column;\n\tflex-shrink: 0;\n\tmax-width: 100%;\n\t/* display: flex;\n\talign-items: stretch;\n\talign-content: stretch; */\n\ttransition: none;\n\t/* will-change: contents; */\n}\n\n[mol_list]:where([mol_view_error]) {\n\tmin-height: 1.5rem;\n}\n\n[mol_list_gap_before] ,\n[mol_list_gap_after] {\n\tdisplay: block !important;\n\tflex: none;\n\ttransition: none;\n\toverflow-anchor: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_hotkey2) = class $mol_hotkey2 extends ($.$mol_plugin) {
+		keydown(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event(){
+			return {...(super.event()), "keydown": (next) => (this.keydown(next))};
+		}
+		action(){
+			return {};
+		}
+	};
+	($mol_mem(($.$mol_hotkey2.prototype), "keydown"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Plugin which adds handlers for keyboard keys.
+         * @see [mol_keyboard_code](../keyboard/code/code.ts)
+         */
+        class $mol_hotkey2 extends $.$mol_hotkey2 {
+            keydown(event) {
+                if (!event)
+                    return;
+                if (event.defaultPrevented)
+                    return;
+                const key = [...new Set([
+                        ...(event.ctrlKey || event.metaKey) ? ['ctrl'] : [],
+                        ...event.altKey ? ['alt'] : [],
+                        ...event.shiftKey ? ['shift'] : [],
+                        $mol_keyboard_code[event.keyCode] ?? '?',
+                    ])].join('_');
+                this.action()[key]?.(event);
+            }
+        }
+        $$.$mol_hotkey2 = $mol_hotkey2;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_hotkey) = class $mol_hotkey extends ($.$mol_hotkey2) {
+		key(){
+			return {};
+		}
+		mod_ctrl(){
+			return false;
+		}
+		mod_alt(){
+			return false;
+		}
+		mod_shift(){
+			return false;
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Plugin which adds handlers for keyboard keys.
+         * @deprecated Use $mol_hotkey2
+         * @see [mol_keyboard_code](../keyboard/code/code.ts)
+         */
+        class $mol_hotkey extends $.$mol_hotkey {
+            action() {
+                const prefix = [...new Set([
+                        ...this.mod_ctrl() ? ['ctrl_'] : [],
+                        ...this.mod_alt() ? ['alt_'] : [],
+                        ...this.mod_shift() ? ['shift_'] : [],
+                    ])].join('');
+                return Object.fromEntries(Object.entries(this.key())
+                    .map(([key, val]) => [prefix + key, val]));
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_hotkey.prototype, "action", null);
+        $$.$mol_hotkey = $mol_hotkey;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+	($.$mol_string) = class $mol_string extends ($.$mol_view) {
+		selection_watcher(){
+			return null;
+		}
+		error_report(){
+			return null;
+		}
+		disabled(){
+			return false;
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		value_changed(next){
+			return (this.value(next));
+		}
+		hint(){
+			return "";
+		}
+		hint_visible(){
+			return (this.hint());
+		}
+		spellcheck(){
+			return true;
+		}
+		autocomplete_native(){
+			return "";
+		}
+		selection_end(){
+			return 0;
+		}
+		selection_start(){
+			return 0;
+		}
+		keyboard(){
+			return "text";
+		}
+		enter(){
+			return "go";
+		}
+		length_max(){
+			return +Infinity;
+		}
+		type(next){
+			if(next !== undefined) return next;
+			return "text";
+		}
+		event_change(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		submit_with_ctrl(){
+			return false;
+		}
+		submit(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Submit(){
+			const obj = new this.$.$mol_hotkey();
+			(obj.mod_ctrl) = () => ((this.submit_with_ctrl()));
+			(obj.key) = () => ({"enter": (next) => (this.submit(next))});
+			return obj;
 		}
 		dom_name(){
-			return "svg";
+			return "input";
+		}
+		enabled(){
+			return true;
+		}
+		minimal_height(){
+			return 40;
+		}
+		autocomplete(){
+			return false;
+		}
+		selection(next){
+			if(next !== undefined) return next;
+			return [0, 0];
+		}
+		auto(){
+			return [(this.selection_watcher()), (this.error_report())];
+		}
+		field(){
+			return {
+				...(super.field()), 
+				"disabled": (this.disabled()), 
+				"value": (this.value_changed()), 
+				"placeholder": (this.hint_visible()), 
+				"spellcheck": (this.spellcheck()), 
+				"autocomplete": (this.autocomplete_native()), 
+				"selectionEnd": (this.selection_end()), 
+				"selectionStart": (this.selection_start()), 
+				"inputMode": (this.keyboard()), 
+				"enterkeyhint": (this.enter())
+			};
 		}
 		attr(){
 			return {
 				...(super.attr()), 
-				"viewBox": (this.view_box()), 
-				"preserveAspectRatio": (this.aspect())
+				"maxlength": (this.length_max()), 
+				"type": (this.type())
 			};
 		}
+		event(){
+			return {...(super.event()), "input": (next) => (this.event_change(next))};
+		}
+		plugins(){
+			return [(this.Submit())];
+		}
 	};
+	($mol_mem(($.$mol_string.prototype), "value"));
+	($mol_mem(($.$mol_string.prototype), "type"));
+	($mol_mem(($.$mol_string.prototype), "event_change"));
+	($mol_mem(($.$mol_string.prototype), "submit"));
+	($mol_mem(($.$mol_string.prototype), "Submit"));
+	($mol_mem(($.$mol_string.prototype), "selection"));
+
+
+;
+"use strict";
 
 
 ;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/svg/root/root.view.css", "[mol_svg_root] {\n\toverflow: hidden;\n}\n");
+    var $$;
+    (function ($$) {
+        /**
+         * An input field for entering single line text.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_string_demo
+         */
+        class $mol_string extends $.$mol_string {
+            event_change(next) {
+                if (!next)
+                    return;
+                const el = this.dom_node();
+                const from = el.selectionStart;
+                const to = el.selectionEnd;
+                el.value = this.value_changed(el.value);
+                if (to === null)
+                    return;
+                el.selectionEnd = to;
+                el.selectionStart = from;
+                this.selection_change(next);
+            }
+            value_changed(next) {
+                const el = this.dom_node();
+                try {
+                    el.setCustomValidity('');
+                    return this.value(next);
+                }
+                catch (error) {
+                    $mol_fail_log(error);
+                    if (error instanceof Error) {
+                        el.setCustomValidity(error.message);
+                        el.reportValidity();
+                    }
+                    return next ?? $mol_mem_cached(() => this.value_changed()) ?? '';
+                }
+            }
+            error_report() {
+                try {
+                    if (this.focused())
+                        this.value();
+                }
+                catch (error) {
+                    const el = this.dom_node();
+                    if (error instanceof Error) {
+                        el.setCustomValidity(error.message);
+                        el.reportValidity();
+                    }
+                }
+            }
+            hint_visible() {
+                return (this.enabled() ? this.hint() : '') || ' ';
+            }
+            disabled() {
+                return !this.enabled();
+            }
+            autocomplete_native() {
+                return this.autocomplete() ? 'on' : 'off';
+            }
+            selection_watcher() {
+                return new $mol_dom_listener(this.$.$mol_dom_context.document, 'selectionchange', $mol_wire_async(event => this.selection_change(event)));
+            }
+            selection_change(event) {
+                const el = this.dom_node();
+                if (el !== this.$.$mol_dom_context.document.activeElement)
+                    return;
+                const [from, to] = this.selection([
+                    el.selectionStart,
+                    el.selectionEnd,
+                ]);
+                el.selectionEnd = to;
+                el.selectionStart = from;
+                if (to !== from && el.selectionEnd === el.selectionStart) {
+                    el.selectionEnd = to;
+                }
+            }
+            selection_start() {
+                const el = this.dom_node();
+                if (!this.focused())
+                    return undefined;
+                if (el.selectionStart == null)
+                    return undefined;
+                return this.selection()[0];
+            }
+            selection_end() {
+                const el = this.dom_node();
+                if (!this.focused())
+                    return undefined;
+                if (el.selectionEnd == null)
+                    return undefined;
+                return this.selection()[1];
+            }
+        }
+        __decorate([
+            $mol_action
+        ], $mol_string.prototype, "event_change", null);
+        __decorate([
+            $mol_mem
+        ], $mol_string.prototype, "value_changed", null);
+        __decorate([
+            $mol_mem
+        ], $mol_string.prototype, "error_report", null);
+        __decorate([
+            $mol_mem
+        ], $mol_string.prototype, "selection_watcher", null);
+        $$.$mol_string = $mol_string;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/string/string.view.css", "[mol_string] {\n\tbox-sizing: border-box;\n\toutline-offset: 0;\n\tborder: none;\n\tborder-radius: var(--mol_gap_round);\n\twhite-space: pre-line;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\tpadding: var(--mol_gap_text);\n\ttext-align: start;\n\tposition: relative;\n\tfont: inherit;\n\tflex: 1 1 auto;\n\tbackground: transparent;\n\tmin-width: 0;\n\tcolor: inherit;\n\tbackground: var(--mol_theme_field);\n}\n\n[mol_string]:disabled:not(:placeholder-shown) {\n\tbackground-color: transparent;\n\tcolor: var(--mol_theme_text);\n}\n\n[mol_string]:where(:not(:disabled)) {\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_line);\n}\n\n[mol_string]:where(:not(:disabled)):hover {\n\tbox-shadow: inset 0 0 0 2px var(--mol_theme_line);\n\tz-index: var(--mol_layer_hover);\n}\n\n[mol_string]:focus {\n\toutline: none;\n\tz-index: var(--mol_layer_focus);\n\tcolor: var(--mol_theme_text);\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_focus);\n}\n\n[mol_string]::placeholder {\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_string]::-ms-clear {\n\tdisplay: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_icon_close) = class $mol_icon_close extends ($.$mol_icon) {
+		path(){
+			return "M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_search) = class $mol_search extends ($.$mol_pop) {
+		clear(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Hotkey(){
+			const obj = new this.$.$mol_hotkey();
+			(obj.key) = () => ({"escape": (next) => (this.clear(next))});
+			return obj;
+		}
+		nav_components(){
+			return [];
+		}
+		nav_focused(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Nav(){
+			const obj = new this.$.$mol_nav();
+			(obj.keys_y) = () => ((this.nav_components()));
+			(obj.current_y) = (next) => ((this.nav_focused(next)));
+			return obj;
+		}
+		suggests_showed(next){
+			if(next !== undefined) return next;
+			return false;
+		}
+		query(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_search_hint"));
+		}
+		submit(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		enabled(){
+			return true;
+		}
+		keyboard(){
+			return "search";
+		}
+		enter(){
+			return "search";
+		}
+		bring(){
+			return (this.Query().bring());
+		}
+		Query(){
+			const obj = new this.$.$mol_string();
+			(obj.value) = (next) => ((this.query(next)));
+			(obj.hint) = () => ((this.hint()));
+			(obj.submit) = (next) => ((this.submit(next)));
+			(obj.enabled) = () => ((this.enabled()));
+			(obj.keyboard) = () => ((this.keyboard()));
+			(obj.enter) = () => ((this.enter()));
+			return obj;
+		}
+		Clear_icon(){
+			const obj = new this.$.$mol_icon_close();
+			return obj;
+		}
+		Clear(){
+			const obj = new this.$.$mol_button_minor();
+			(obj.hint) = () => ((this.$.$mol_locale.text("$mol_search_Clear_hint")));
+			(obj.enabled) = () => ((this.enabled()));
+			(obj.click) = (next) => ((this.clear(next)));
+			(obj.sub) = () => ([(this.Clear_icon())]);
+			return obj;
+		}
+		anchor_content(){
+			return [(this.Query()), (this.Clear())];
+		}
+		menu_items(){
+			return [];
+		}
+		Menu(){
+			const obj = new this.$.$mol_list();
+			(obj.rows) = () => ((this.menu_items()));
+			return obj;
+		}
+		Bubble_pane(){
+			const obj = new this.$.$mol_scroll();
+			(obj.sub) = () => ([(this.Menu())]);
+			return obj;
+		}
+		suggest_select(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		suggest_label(id){
+			return "";
+		}
+		Suggest_label(id){
+			const obj = new this.$.$mol_dimmer();
+			(obj.haystack) = () => ((this.suggest_label(id)));
+			(obj.needle) = () => ((this.query()));
+			return obj;
+		}
+		suggest_content(id){
+			return [(this.Suggest_label(id))];
+		}
+		suggests(){
+			return [];
+		}
+		plugins(){
+			return [
+				...(super.plugins()), 
+				(this.Hotkey()), 
+				(this.Nav())
+			];
+		}
+		showed(next){
+			return (this.suggests_showed(next));
+		}
+		align_hor(){
+			return "right";
+		}
+		Anchor(){
+			const obj = new this.$.$mol_view();
+			(obj.sub) = () => ((this.anchor_content()));
+			return obj;
+		}
+		bubble_content(){
+			return [(this.Bubble_pane())];
+		}
+		Suggest(id){
+			const obj = new this.$.$mol_button_minor();
+			(obj.click) = (next) => ((this.suggest_select(id, next)));
+			(obj.sub) = () => ((this.suggest_content(id)));
+			return obj;
+		}
+	};
+	($mol_mem(($.$mol_search.prototype), "clear"));
+	($mol_mem(($.$mol_search.prototype), "Hotkey"));
+	($mol_mem(($.$mol_search.prototype), "nav_focused"));
+	($mol_mem(($.$mol_search.prototype), "Nav"));
+	($mol_mem(($.$mol_search.prototype), "suggests_showed"));
+	($mol_mem(($.$mol_search.prototype), "query"));
+	($mol_mem(($.$mol_search.prototype), "submit"));
+	($mol_mem(($.$mol_search.prototype), "Query"));
+	($mol_mem(($.$mol_search.prototype), "Clear_icon"));
+	($mol_mem(($.$mol_search.prototype), "Clear"));
+	($mol_mem(($.$mol_search.prototype), "Menu"));
+	($mol_mem(($.$mol_search.prototype), "Bubble_pane"));
+	($mol_mem_key(($.$mol_search.prototype), "suggest_select"));
+	($mol_mem_key(($.$mol_search.prototype), "Suggest_label"));
+	($mol_mem(($.$mol_search.prototype), "Anchor"));
+	($mol_mem_key(($.$mol_search.prototype), "Suggest"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Search input with suggest and clear button.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_search_demo
+         */
+        class $mol_search extends $.$mol_search {
+            anchor_content() {
+                return [
+                    this.Query(),
+                    ...this.query() ? [this.Clear()] : [],
+                ];
+            }
+            suggests_showed(next = true) {
+                this.query();
+                if (!this.focused())
+                    return false;
+                return next;
+            }
+            suggest_selected(next) {
+                if (next === undefined)
+                    return;
+                this.query(next);
+                this.Query().focused(true);
+            }
+            nav_components() {
+                return [
+                    this.Query(),
+                    ...this.menu_items(),
+                ];
+            }
+            nav_focused(component) {
+                if (!this.focused())
+                    return null;
+                if (component == null) {
+                    for (let comp of this.nav_components()) {
+                        if (comp && comp.focused())
+                            return comp;
+                    }
+                    return null;
+                }
+                if (this.suggests_showed()) {
+                    this.ensure_visible(component, "center");
+                    component.focused(true);
+                }
+                return component;
+            }
+            suggest_label(key) {
+                return key;
+            }
+            menu_items() {
+                return this.suggests().map((suggest) => this.Suggest(suggest));
+            }
+            suggest_select(id, event) {
+                this.query(id);
+                this.Query().selection([id.length, id.length]);
+                this.Query().focused(true);
+            }
+            clear(event) {
+                this.query('');
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "anchor_content", null);
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "suggests_showed", null);
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "nav_focused", null);
+        __decorate([
+            $mol_mem
+        ], $mol_search.prototype, "menu_items", null);
+        $$.$mol_search = $mol_search;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/search/search.view.css", "[mol_search] {\n\talign-self: flex-start;\n\tflex: auto;\n}\n\n[mol_search_anchor] {\n\tflex: 1 1 auto;\n}\n\n[mol_search_query] {\n\tflex-grow: 1;\n}\n\n[mol_search_menu] {\n\tmin-height: .75rem;\n\tdisplay: flex;\n}\n\n[mol_search_suggest] {\n\ttext-align: start;\n}\n\n[mol_search_suggest_label_high] {\n\tcolor: var(--mol_theme_shade);\n\ttext-shadow: none;\n}\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_icon_dots_vertical) = class $mol_icon_dots_vertical extends ($.$mol_icon) {
+		path(){
+			return "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_select) = class $mol_select extends ($.$mol_pick) {
+		enabled(){
+			return true;
+		}
+		event_select(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		option_hint(id){
+			return null;
+		}
+		option_label(id){
+			return "";
+		}
+		filter_pattern(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Option_label(id){
+			const obj = new this.$.$mol_dimmer();
+			(obj.haystack) = () => ((this.option_label(id)));
+			(obj.needle) = () => ((this.filter_pattern()));
+			return obj;
+		}
+		option_content(id){
+			return [(this.Option_label(id))];
+		}
+		no_options_message(){
+			return (this.$.$mol_locale.text("$mol_select_no_options_message"));
+		}
+		nav_components(){
+			return [];
+		}
+		option_focused(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		nav_cycle(next){
+			if(next !== undefined) return next;
+			return true;
+		}
+		Nav(){
+			const obj = new this.$.$mol_nav();
+			(obj.keys_y) = () => ((this.nav_components()));
+			(obj.current_y) = (next) => ((this.option_focused(next)));
+			(obj.cycle) = (next) => ((this.nav_cycle(next)));
+			return obj;
+		}
+		menu_content(){
+			return [];
+		}
+		Menu(){
+			const obj = new this.$.$mol_list();
+			(obj.rows) = () => ((this.menu_content()));
+			return obj;
+		}
+		Bubble_pane(){
+			const obj = new this.$.$mol_scroll();
+			(obj.sub) = () => ([(this.Menu())]);
+			return obj;
+		}
+		filter_hint(){
+			return (this.$.$mol_locale.text("$mol_select_filter_hint"));
+		}
+		submit(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		dictionary(next){
+			if(next !== undefined) return next;
+			return {};
+		}
+		options(){
+			return [];
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		option_label_default(){
+			return "";
+		}
+		Option_row(id){
+			const obj = new this.$.$mol_button_minor();
+			(obj.enabled) = () => ((this.enabled()));
+			(obj.event_click) = (next) => ((this.event_select(id, next)));
+			(obj.hint) = () => ((this.option_hint(id)));
+			(obj.sub) = () => ((this.option_content(id)));
+			return obj;
+		}
+		No_options(){
+			const obj = new this.$.$mol_view();
+			(obj.sub) = () => ([(this.no_options_message())]);
+			return obj;
+		}
+		plugins(){
+			return [...(super.plugins()), (this.Nav())];
+		}
+		hint(){
+			return (this.$.$mol_locale.text("$mol_select_hint"));
+		}
+		bubble_content(){
+			return [(this.Filter()), (this.Bubble_pane())];
+		}
+		Filter(){
+			const obj = new this.$.$mol_search();
+			(obj.query) = (next) => ((this.filter_pattern(next)));
+			(obj.hint) = () => ((this.filter_hint()));
+			(obj.submit) = (next) => ((this.submit(next)));
+			(obj.enabled) = () => ((this.enabled()));
+			return obj;
+		}
+		Trigger_icon(){
+			const obj = new this.$.$mol_icon_dots_vertical();
+			return obj;
+		}
+		trigger_enabled(){
+			return (this.enabled());
+		}
+	};
+	($mol_mem_key(($.$mol_select.prototype), "event_select"));
+	($mol_mem(($.$mol_select.prototype), "filter_pattern"));
+	($mol_mem_key(($.$mol_select.prototype), "Option_label"));
+	($mol_mem(($.$mol_select.prototype), "option_focused"));
+	($mol_mem(($.$mol_select.prototype), "nav_cycle"));
+	($mol_mem(($.$mol_select.prototype), "Nav"));
+	($mol_mem(($.$mol_select.prototype), "Menu"));
+	($mol_mem(($.$mol_select.prototype), "Bubble_pane"));
+	($mol_mem(($.$mol_select.prototype), "submit"));
+	($mol_mem(($.$mol_select.prototype), "dictionary"));
+	($mol_mem(($.$mol_select.prototype), "value"));
+	($mol_mem_key(($.$mol_select.prototype), "Option_row"));
+	($mol_mem(($.$mol_select.prototype), "No_options"));
+	($mol_mem(($.$mol_select.prototype), "Filter"));
+	($mol_mem(($.$mol_select.prototype), "Trigger_icon"));
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    function $mol_match_text(query, values) {
+        const tags = query.toLowerCase().trim().split(/\s+/).filter(tag => tag);
+        if (tags.length === 0)
+            return () => true;
+        return (variant) => {
+            const vals = values(variant);
+            return tags.every(tag => vals.some(val => val.toLowerCase().indexOf(tag) >= 0));
+        };
+    }
+    $.$mol_match_text = $mol_match_text;
 })($ || ($ = {}));
 
 ;
@@ -6835,15 +9121,110 @@ var $;
 
 
 ;
-	($.$mol_svg_path) = class $mol_svg_path extends ($.$mol_svg) {
-		geometry(){
-			return "";
-		}
-		dom_name(){
-			return "path";
-		}
-		attr(){
-			return {...(super.attr()), "d": (this.geometry())};
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Allow user to select value from various options and displays current value.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_select_demo_colors
+         */
+        class $mol_select extends $.$mol_select {
+            filter_pattern(next) {
+                this.focused();
+                return next || '';
+            }
+            open() {
+                this.showed(true);
+            }
+            options() {
+                return Object.keys(this.dictionary());
+            }
+            options_filtered() {
+                let options = this.options();
+                options = options.filter($mol_match_text(this.filter_pattern(), (id) => [this.option_label(id)]));
+                const index = options.indexOf(this.value());
+                if (index >= 0)
+                    options = [...options.slice(0, index), ...options.slice(index + 1)];
+                return options;
+            }
+            option_label(id) {
+                const value = this.dictionary()[id];
+                return (value == null ? id : value) || this.option_label_default();
+            }
+            option_hint(id) {
+                return id;
+            }
+            option_rows() {
+                return this.options_filtered().map((option) => this.Option_row(option));
+            }
+            option_focused(component) {
+                if (component == null) {
+                    for (let comp of this.nav_components()) {
+                        if (comp && comp.focused())
+                            return comp;
+                    }
+                    return null;
+                }
+                if (this.showed()) {
+                    component.focused(true);
+                }
+                return component;
+            }
+            event_select(id, event) {
+                this.value(id);
+                this.showed(false);
+                event?.preventDefault();
+            }
+            nav_components() {
+                if (this.options().length > 1 && this.Filter()) {
+                    return [this.Filter(), ...this.option_rows()];
+                }
+                else {
+                    return this.option_rows();
+                }
+            }
+            trigger_content() {
+                return [
+                    ...this.option_content(this.value()),
+                    ...this.trigger_enabled() ? [this.Trigger_icon()] : [],
+                ];
+            }
+            menu_content() {
+                return [
+                    ...this.option_rows(),
+                    ...(this.options_filtered().length === 0) ? [this.No_options()] : []
+                ];
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "filter_pattern", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "options", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "options_filtered", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select.prototype, "option_focused", null);
+        $$.$mol_select = $mol_select;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_style_attach("mol/select/select.view.css", "[mol_select] {\n\tdisplay: flex;\n\tword-break: normal;\n\talign-self: flex-start;\n}\n\n[mol_select_option_row] {\n\tmin-width: 100%;\n\tpadding: 0;\n\tjustify-content: flex-start;\n}\n\n[mol_select_filter] {\n\tflex: 1 0 auto;\n\talign-self: stretch;\n}\n\n[mol_select_option_label] {\n\tpadding: var(--mol_gap_text);\n\ttext-align: start;\n\tmin-height: 1.5em;\n\tdisplay: block;\n\twhite-space: nowrap;\n}\n\n[mol_select_clear_option_content] {\n\tpadding: .5em 1rem .5rem 0;\n\ttext-align: start;\n\tbox-shadow: var(--mol_theme_line);\n\tflex: 1 0 auto;\n}\n\n[mol_select_no_options] {\n\tpadding: var(--mol_gap_text);\n\ttext-align: start;\n\tdisplay: block;\n\tcolor: var(--mol_theme_shade);\n}\n\n[mol_select_trigger] {\n\tpadding: 0;\n\tflex: 1 1 auto;\n\tdisplay: flex;\n}\n\n[mol_select_trigger] > * {\n\tmargin-inline-end: -1rem;\n}\n\n[mol_select_trigger] > *:last-child {\n\tmargin-inline-end: 0;\n}\n\n[mol_select_menu] {\n\tdisplay: flex;\n\tflex-direction: column;\n}\n\n");
+})($ || ($ = {}));
+
+;
+	($.$mol_icon_menu) = class $mol_icon_menu extends ($.$mol_icon) {
+		path(){
+			return "M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";
 		}
 	};
 
@@ -6853,36 +9234,198 @@ var $;
 
 
 ;
-	($.$mol_icon) = class $mol_icon extends ($.$mol_svg_root) {
+	($.$mol_icon_menu_down) = class $mol_icon_menu_down extends ($.$mol_icon) {
 		path(){
-			return "";
+			return "M7,10L12,15L17,10H7Z";
 		}
-		Path(){
-			const obj = new this.$.$mol_svg_path();
-			(obj.geometry) = () => ((this.path()));
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_menu_down_outline) = class $mol_icon_menu_down_outline extends ($.$mol_icon) {
+		path(){
+			return "M18,9V10.5L12,16.5L6,10.5V9H18M12,13.67L14.67,11H9.33L12,13.67Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_menu_up) = class $mol_icon_menu_up extends ($.$mol_icon) {
+		path(){
+			return "M7,15L12,10L17,15H7Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_icon_menu_up_outline) = class $mol_icon_menu_up_outline extends ($.$mol_icon) {
+		path(){
+			return "M18,16V14.5L12,8.5L6,14.5V16H18M12,11.33L14.67,14H9.33L12,11.33Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_number) = class $mol_number extends ($.$mol_view) {
+		precision(){
+			return 0;
+		}
+		event_dec(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_inc(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_dec_boost(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		event_inc_boost(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		Hotkey(){
+			const obj = new this.$.$mol_hotkey();
+			(obj.key) = () => ({
+				"down": (next) => (this.event_dec(next)), 
+				"up": (next) => (this.event_inc(next)), 
+				"pageDown": (next) => (this.event_dec_boost(next)), 
+				"pageUp": (next) => (this.event_inc_boost(next))
+			});
 			return obj;
 		}
-		view_box(){
-			return "0 0 24 24";
+		type(){
+			return "text";
 		}
-		minimal_width(){
-			return 16;
+		value_string(next){
+			if(next !== undefined) return next;
+			return "";
 		}
-		minimal_height(){
-			return 16;
+		hint(){
+			return " ";
+		}
+		string_enabled(){
+			return (this.enabled());
+		}
+		submit(next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		selection(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		String(){
+			const obj = new this.$.$mol_string();
+			(obj.type) = () => ((this.type()));
+			(obj.keyboard) = () => ("decimal");
+			(obj.value) = (next) => ((this.value_string(next)));
+			(obj.hint) = () => ((this.hint()));
+			(obj.enabled) = () => ((this.string_enabled()));
+			(obj.submit) = (next) => ((this.submit(next)));
+			(obj.selection) = (next) => ((this.selection(next)));
+			return obj;
+		}
+		dec_enabled(){
+			return (this.enabled());
+		}
+		dec_icon(){
+			const obj = new this.$.$mol_icon_menu_down_outline();
+			return obj;
+		}
+		Dec(){
+			const obj = new this.$.$mol_button_minor();
+			(obj.event_click) = (next) => ((this.event_dec(next)));
+			(obj.enabled) = () => ((this.dec_enabled()));
+			(obj.sub) = () => ([(this.dec_icon())]);
+			return obj;
+		}
+		inc_enabled(){
+			return (this.enabled());
+		}
+		inc_icon(){
+			const obj = new this.$.$mol_icon_menu_up_outline();
+			return obj;
+		}
+		Inc(){
+			const obj = new this.$.$mol_button_minor();
+			(obj.event_click) = (next) => ((this.event_inc(next)));
+			(obj.enabled) = () => ((this.inc_enabled()));
+			(obj.sub) = () => ([(this.inc_icon())]);
+			return obj;
+		}
+		precision_view(){
+			return (this.precision());
+		}
+		precision_change(){
+			return (this.precision());
+		}
+		boost(){
+			return 10;
+		}
+		value_min(){
+			return -Infinity;
+		}
+		value_max(){
+			return +Infinity;
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return +NaN;
+		}
+		enabled(){
+			return true;
+		}
+		plugins(){
+			return [(this.Hotkey())];
 		}
 		sub(){
-			return [(this.Path())];
+			return [
+				(this.String()), 
+				(this.Dec()), 
+				(this.Inc())
+			];
 		}
 	};
-	($mol_mem(($.$mol_icon.prototype), "Path"));
+	($mol_mem(($.$mol_number.prototype), "event_dec"));
+	($mol_mem(($.$mol_number.prototype), "event_inc"));
+	($mol_mem(($.$mol_number.prototype), "event_dec_boost"));
+	($mol_mem(($.$mol_number.prototype), "event_inc_boost"));
+	($mol_mem(($.$mol_number.prototype), "Hotkey"));
+	($mol_mem(($.$mol_number.prototype), "value_string"));
+	($mol_mem(($.$mol_number.prototype), "submit"));
+	($mol_mem(($.$mol_number.prototype), "selection"));
+	($mol_mem(($.$mol_number.prototype), "String"));
+	($mol_mem(($.$mol_number.prototype), "dec_icon"));
+	($mol_mem(($.$mol_number.prototype), "Dec"));
+	($mol_mem(($.$mol_number.prototype), "inc_icon"));
+	($mol_mem(($.$mol_number.prototype), "Inc"));
+	($mol_mem(($.$mol_number.prototype), "value"));
 
 
 ;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/icon/icon.view.css", "[mol_icon] {\n\tfill: currentColor;\n\tstroke: none;\n\twidth: 1em;\n\theight: 1.5em;\n\tflex: 0 0 auto;\n\tvertical-align: top;\n\tdisplay: inline-block;\n\tfilter: drop-shadow(0px 1px 1px var(--mol_theme_back));\n\ttransform-origin: center;\n}\n\n[mol_icon_path] {\n\ttransform-origin: center;\n}\n");
+    $mol_style_attach("mol/number/number.css", "[mol_number] {\n\tdisplay: flex;\n\tflex: 0 1 auto;\n\tposition: relative;\n\talign-items: stretch;\n\tmax-width: 100%;\n}\n\n[mol_number_string] {\n\tappearance: textfield;\n\tflex: 1 1 7rem;\n\twidth: 7rem;\n}\n\n[mol_number_string]::-webkit-inner-spin-button {\n\tdisplay: none;\n}\n");
 })($ || ($ = {}));
 
 ;
@@ -6890,56 +9433,135 @@ var $;
 
 
 ;
-	($.$mol_icon_tick) = class $mol_icon_tick extends ($.$mol_icon) {
-		path(){
-			return "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
-		}
-	};
-
-
-;
-"use strict";
-
-
-;
-	($.$mol_check_box) = class $mol_check_box extends ($.$mol_check) {
-		Icon(){
-			const obj = new this.$.$mol_icon_tick();
-			return obj;
-		}
-	};
-	($mol_mem(($.$mol_check_box.prototype), "Icon"));
-
-
-;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("mol/check/box/box.view.css", "[mol_check_box_icon] {\n\tborder-radius: var(--mol_gap_round);\n\tbox-shadow: inset 0 0 0 1px var(--mol_theme_line);\n\tcolor: var(--mol_theme_shade);\n\theight: 1rem;\n\talign-self: center;\n}\n\n[mol_check]:not([mol_check_checked]) > [mol_check_box_icon] {\n\tfill: transparent;\n}\n\n[mol_check]:not([disabled]) > [mol_check_box_icon] {\n\tbackground: var(--mol_theme_field);\n\tcolor: var(--mol_theme_text);\n}\n");
+    var $$;
+    (function ($$) {
+        /**
+         * Component for entering, incrementing and decrementing numeric values.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_number_demo
+         */
+        class $mol_number extends $.$mol_number {
+            sub() {
+                return [
+                    this.String(),
+                    ...this.dec_enabled() ? [this.Dec()] : [],
+                    ...this.inc_enabled() ? [this.Inc()] : [],
+                ];
+            }
+            value_limited(val) {
+                if (Number.isNaN(val))
+                    return this.value(val);
+                if (val === undefined)
+                    return this.value();
+                const min = this.value_min();
+                const max = this.value_max();
+                if (val < min)
+                    return this.value(min);
+                if (val > max)
+                    return this.value(max);
+                return this.value(val);
+            }
+            event_dec(next) {
+                this.value_limited((this.value_limited() || 0) - this.precision_change());
+                next?.preventDefault();
+            }
+            precision_change() {
+                return this.precision() || 1;
+            }
+            event_inc(next) {
+                this.value_limited((this.value_limited() || 0) + this.precision_change());
+                next?.preventDefault();
+            }
+            event_dec_boost(next) {
+                this.value_limited((this.value_limited() || 0) - this.precision_change() * this.boost());
+                next?.preventDefault();
+            }
+            event_inc_boost(next) {
+                this.value_limited((this.value_limited() || 0) + this.precision_change() * this.boost());
+                next?.preventDefault();
+            }
+            round(val) {
+                if (Number.isNaN(val))
+                    return '';
+                if (val === 0)
+                    return '0';
+                if (!val)
+                    return '';
+                const precision_view = this.precision_view();
+                if (precision_view === 0)
+                    return String(val);
+                if (precision_view >= 1) {
+                    return (val / precision_view).toFixed();
+                }
+                else {
+                    const fixed_number = Math.log10(1 / precision_view);
+                    return val.toFixed(Math.ceil(fixed_number));
+                }
+            }
+            value_string(next) {
+                // Вытягиваем value
+                // Если кто-то поменяет из вне value, value_string надо обновить
+                const current = this.round(this.value_limited());
+                if (next === undefined)
+                    return current;
+                const precision = this.precision_view();
+                // Точку в конце поставить нельзя, если precision_view целое число > 0
+                if (precision > 0 && precision - Math.floor(precision) === 0)
+                    next = next.replace(/[.,]/g, '');
+                // Запятые меняем на точки, удаляем не-цифры и не-точки и лишние ноли в начале целой части.
+                // Минус получится ввести только в начале.
+                next = (this.value_min() < 0 && next.startsWith('-') ? '-' : '')
+                    + next.replace(/,/g, '.').replace(/[^\d\.]/g, '').replace(/^0{2,}/, '0');
+                let dot_pos = next.indexOf('.');
+                if (dot_pos !== -1) {
+                    const prev = $mol_wire_probe(() => this.value_string()) ?? '';
+                    const dot_pos_prev = prev.indexOf('.');
+                    // Определяем где относительно предыдущей точки юзер поставил новую
+                    if (dot_pos_prev === dot_pos)
+                        dot_pos = next.lastIndexOf('.');
+                    // Из частей до и после новой точки старую точку удаляем
+                    const frac = next.slice(dot_pos + 1).replace(/\./g, '');
+                    // Если точка идет первой, перед ней пишем 0, что бы форматирование выглядело нормально в mask
+                    next = (next.slice(0, dot_pos) || '0').replace(/\./g, '') + '.' + frac;
+                }
+                // Оставляем старое значение в value есть сочетание, приводящие к NaN, например -.
+                if (Number.isNaN(Number(next)))
+                    return next;
+                if (next.endsWith('.'))
+                    return next;
+                if (next.endsWith('-'))
+                    return next;
+                // Если пустая строка - сетим NaN
+                // Применяем округления.
+                this.value_limited(Number(next || Number.NaN));
+                // Возвращаем все-равно не нормализованное значение
+                // Иначе нельзя ввести будет 10, если min/max 5..10
+                return next;
+            }
+            dec_enabled() {
+                return this.enabled() && (!((this.value() || 0) <= this.value_min()));
+            }
+            inc_enabled() {
+                return this.enabled() && (!((this.value() || 0) >= this.value_max()));
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_number.prototype, "sub", null);
+        __decorate([
+            $mol_mem
+        ], $mol_number.prototype, "value_string", null);
+        __decorate([
+            $mol_mem
+        ], $mol_number.prototype, "dec_enabled", null);
+        __decorate([
+            $mol_mem
+        ], $mol_number.prototype, "inc_enabled", null);
+        $$.$mol_number = $mol_number;
+    })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
-
-;
-"use strict";
-
-
-;
-	($.$mol_button_major) = class $mol_button_major extends ($.$mol_button_minor) {
-		theme(){
-			return "$mol_theme_base";
-		}
-	};
-
-
-;
-"use strict";
-var $;
-(function ($) {
-    $mol_style_attach("mol/button/major/major.view.css", "[mol_button_major] {\n\tbackground-color: var(--mol_theme_back);\n\tcolor: var(--mol_theme_text);\n}\n");
-})($ || ($ = {}));
-
-;
-"use strict";
-
 
 ;
 	($.$mol_link) = class $mol_link extends ($.$mol_view) {
@@ -7246,38 +9868,6 @@ var $;
 			(obj.dark) = () => ((this.theme_dark()));
 			return obj;
 		}
-		topic(next){
-			if(next !== undefined) return next;
-			return "mix";
-		}
-		Topic(){
-			const obj = new this.$.$mol_switch();
-			(obj.value) = (next) => ((this.topic(next)));
-			(obj.options) = () => ({
-				"mix": (this.$.$mol_locale.text("$bog_filword_app_Topic_options_mix")), 
-				"anime": (this.$.$mol_locale.text("$bog_filword_app_Topic_options_anime")), 
-				"slang": (this.$.$mol_locale.text("$bog_filword_app_Topic_options_slang"))
-			});
-			return obj;
-		}
-		size_option(next){
-			if(next !== undefined) return next;
-			return "10";
-		}
-		size_options(){
-			return {
-				"6": "6×6", 
-				"8": "8×8", 
-				"10": "10×10", 
-				"12": "12×12"
-			};
-		}
-		Size(){
-			const obj = new this.$.$mol_switch();
-			(obj.value) = (next) => ((this.size_option(next)));
-			(obj.options) = () => ((this.size_options()));
-			return obj;
-		}
 		answers(next){
 			if(next !== undefined) return next;
 			return false;
@@ -7308,11 +9898,104 @@ var $;
 			(obj.click) = (next) => ((this.print(next)));
 			return obj;
 		}
+		topic(next){
+			if(next !== undefined) return next;
+			return "mix";
+		}
+		Topic(){
+			const obj = new this.$.$mol_switch();
+			(obj.value) = (next) => ((this.topic(next)));
+			(obj.options) = () => ({
+				"mix": (this.$.$mol_locale.text("$bog_filword_app_Topic_options_mix")), 
+				"anime": (this.$.$mol_locale.text("$bog_filword_app_Topic_options_anime")), 
+				"slang": (this.$.$mol_locale.text("$bog_filword_app_Topic_options_slang")), 
+				"fandom": (this.$.$mol_locale.text("$bog_filword_app_Topic_options_fandom"))
+			});
+			return obj;
+		}
+		fandom(next){
+			if(next !== undefined) return next;
+			return "20";
+		}
+		fandom_dictionary(){
+			return {};
+		}
+		fandom_query(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		Fandom(){
+			const obj = new this.$.$mol_select();
+			(obj.value) = (next) => ((this.fandom(next)));
+			(obj.dictionary) = () => ((this.fandom_dictionary()));
+			(obj.filter_pattern) = (next) => ((this.fandom_query(next)));
+			(obj.filter_hint) = () => ((this.$.$mol_locale.text("$bog_filword_app_Fandom_filter_hint")));
+			return obj;
+		}
+		shape(next){
+			if(next !== undefined) return next;
+			return "square";
+		}
+		Shape(){
+			const obj = new this.$.$mol_switch();
+			(obj.value) = (next) => ((this.shape(next)));
+			(obj.options) = () => ({
+				"square": "■", 
+				"circle": "●", 
+				"heart": "♥", 
+				"diamond": "◆", 
+				"cross": "✚", 
+				"triangle": "▲", 
+				"star": "★"
+			});
+			return obj;
+		}
+		size_title(){
+			return (this.$.$mol_locale.text("$bog_filword_app_size_title"));
+		}
+		Size_title(){
+			const obj = new this.$.$mol_view();
+			(obj.sub) = () => ([(this.size_title())]);
+			return obj;
+		}
+		size(next){
+			if(next !== undefined) return next;
+			return 10;
+		}
+		Size(){
+			const obj = new this.$.$mol_number();
+			(obj.value) = (next) => ((this.size(next)));
+			(obj.value_min) = () => (5);
+			(obj.value_max) = () => (20);
+			return obj;
+		}
+		Size_box(){
+			const obj = new this.$.$mol_view();
+			(obj.sub) = () => ([(this.Size_title()), (this.Size())]);
+			return obj;
+		}
+		controls(){
+			return [
+				(this.Topic()), 
+				(this.Fandom()), 
+				(this.Shape()), 
+				(this.Size_box())
+			];
+		}
+		Controls(){
+			const obj = new this.$.$mol_view();
+			(obj.sub) = () => ((this.controls()));
+			return obj;
+		}
+		side_style(){
+			return "10";
+		}
 		rows(){
 			return [];
 		}
 		Grid(){
 			const obj = new this.$.$mol_view();
+			(obj.style) = () => ({"--bog_filword_app_side": (this.side_style())});
 			(obj.sub) = () => ((this.rows()));
 			return obj;
 		}
@@ -7329,16 +10012,16 @@ var $;
 			(obj.sub) = () => ([(this.Grid()), (this.Words())]);
 			return obj;
 		}
-		Wiki(){
-			const obj = new this.$.$mol_link();
-			(obj.uri) = () => ("https://ru.wiktionary.org/");
-			(obj.title) = () => ((this.$.$mol_locale.text("$bog_filword_app_Wiki_title")));
-			return obj;
-		}
 		Shiki(){
 			const obj = new this.$.$mol_link();
 			(obj.uri) = () => ("https://shikimori.io/");
 			(obj.title) = () => ((this.$.$mol_locale.text("$bog_filword_app_Shiki_title")));
+			return obj;
+		}
+		Fandom_wiki(){
+			const obj = new this.$.$mol_link();
+			(obj.uri) = () => ("https://www.fandom.com/");
+			(obj.title) = () => ((this.$.$mol_locale.text("$bog_filword_app_Fandom_wiki_title")));
 			return obj;
 		}
 		cells(id){
@@ -7348,6 +10031,9 @@ var $;
 			return "";
 		}
 		cell_answer(id){
+			return false;
+		}
+		cell_void(id){
 			return false;
 		}
 		letter(id){
@@ -7364,18 +10050,16 @@ var $;
 		}
 		tools(){
 			return [
-				(this.Topic()), 
-				(this.Size()), 
 				(this.Answers()), 
 				(this.Shuffle()), 
 				(this.Print())
 			];
 		}
 		body(){
-			return [(this.Sheet())];
+			return [(this.Controls()), (this.Sheet())];
 		}
 		foot(){
-			return [(this.Wiki()), (this.Shiki())];
+			return [(this.Shiki()), (this.Fandom_wiki())];
 		}
 		Row(id){
 			const obj = new this.$.$mol_view();
@@ -7385,7 +10069,11 @@ var $;
 		Cell(id){
 			const obj = new this.$.$mol_view();
 			(obj.style) = () => ({"--bog_filword_app_hue": (this.cell_hue(id))});
-			(obj.attr) = () => ({...(this.$.$mol_view.prototype.attr.call(obj)), "bog_filword_app_answer": (this.cell_answer(id))});
+			(obj.attr) = () => ({
+				...(this.$.$mol_view.prototype.attr.call(obj)), 
+				"bog_filword_app_answer": (this.cell_answer(id)), 
+				"bog_filword_app_void": (this.cell_void(id))
+			});
 			(obj.sub) = () => ([(this.letter(id))]);
 			return obj;
 		}
@@ -7396,25 +10084,121 @@ var $;
 		}
 	};
 	($mol_mem(($.$bog_filword_app.prototype), "Theme"));
-	($mol_mem(($.$bog_filword_app.prototype), "topic"));
-	($mol_mem(($.$bog_filword_app.prototype), "Topic"));
-	($mol_mem(($.$bog_filword_app.prototype), "size_option"));
-	($mol_mem(($.$bog_filword_app.prototype), "Size"));
 	($mol_mem(($.$bog_filword_app.prototype), "answers"));
 	($mol_mem(($.$bog_filword_app.prototype), "Answers"));
 	($mol_mem(($.$bog_filword_app.prototype), "shuffle"));
 	($mol_mem(($.$bog_filword_app.prototype), "Shuffle"));
 	($mol_mem(($.$bog_filword_app.prototype), "print"));
 	($mol_mem(($.$bog_filword_app.prototype), "Print"));
+	($mol_mem(($.$bog_filword_app.prototype), "topic"));
+	($mol_mem(($.$bog_filword_app.prototype), "Topic"));
+	($mol_mem(($.$bog_filword_app.prototype), "fandom"));
+	($mol_mem(($.$bog_filword_app.prototype), "fandom_query"));
+	($mol_mem(($.$bog_filword_app.prototype), "Fandom"));
+	($mol_mem(($.$bog_filword_app.prototype), "shape"));
+	($mol_mem(($.$bog_filword_app.prototype), "Shape"));
+	($mol_mem(($.$bog_filword_app.prototype), "Size_title"));
+	($mol_mem(($.$bog_filword_app.prototype), "size"));
+	($mol_mem(($.$bog_filword_app.prototype), "Size"));
+	($mol_mem(($.$bog_filword_app.prototype), "Size_box"));
+	($mol_mem(($.$bog_filword_app.prototype), "Controls"));
 	($mol_mem(($.$bog_filword_app.prototype), "Grid"));
 	($mol_mem(($.$bog_filword_app.prototype), "Words"));
 	($mol_mem(($.$bog_filword_app.prototype), "Sheet"));
-	($mol_mem(($.$bog_filword_app.prototype), "Wiki"));
 	($mol_mem(($.$bog_filword_app.prototype), "Shiki"));
+	($mol_mem(($.$bog_filword_app.prototype), "Fandom_wiki"));
 	($mol_mem_key(($.$bog_filword_app.prototype), "Row"));
 	($mol_mem_key(($.$bog_filword_app.prototype), "Cell"));
 	($mol_mem_key(($.$bog_filword_app.prototype), "Word"));
 
+
+;
+"use strict";
+var $;
+(function ($) {
+    $.$bog_filword_dict_slang = `
+		кринж кринжовый кринжатина кринжануть краш вайб вайбик вайбовый рофл рофлить рофлан
+		имба имбовый хайп хайпить хайповый чилл чиллить жиза флекс флексить скуф альтушка ауф
+		сигма ризз бро чел кек лол абоба агриться байтить бэнгер бумер зумер думер вписка движ
+		донат задонатить зашквар изи изичный кэжуал лайк лайкать мэтч нормис нормас нуб нубас
+		орнуть падик пруф пранк пранкер рандом рандомный рил рилсы слэй сорян сталкерить
+		стримить стример стрим токсик токсичный токсить топчик треш тильт тиммейт тиктокер
+		фейк фейл фит фича хейт хейтер шеймить шипперить шип шмот юзать ютубер апнуть
+		гостинг дрип дропнуть залипать затащить кайф кайфовый керри кликбейт лоукост мид мем
+		мемас мемный мерч найс оффнуть пикми пушка рейдж сабж свэг скилл скиллуха слив
+		спойлер стафф тащер тащить трабл тренд трендовый тролль троллить фанфик фидбек
+		фолловер форсить хайлайт хаер чекать чекнуть чиназес шарить юзер гигачад чад нпс
+		свайп свайпнуть сторис мьют замьютить банить забанить войс гифка стикер худи
+		оверсайз кроссы мэтчить лонгрид контент блогер хайпожор инфоцыган тапать хомяк
+		скибиди бебра амогус сус импостер кринжик рофлик душнила душный духота ботать
+		ботан универ общага препод домашка шпора контроша крипово крипота жесть жиза
+		агонь огонь база базированный кринжево вайбово пушечный топовый лютый лютейший
+		угар угарный трешак челик челлендж зачилить расчилиться флексануть изичка
+		хайпануть хайпожорка хейтить хейтерша зарофлить нагнать нафармить фармить
+		лутать лут гриндить гринд донатер донатить катка катнуть тиммейты нерф нерфить
+		бафф баффнуть апать апнутый читер читерить спидран спидранер стрик пушить
+		бусти бустить стримчик клип клипер шортсы шортс рилс тренды вирусный залетел
+		залететь хайпить проджект коллаб коллабить фит фитовать дроп дропать релиз
+		сингл трек бит битмейкер рэпер фристайл панчлайн дисс диссить батл хейтспич
+		рофлеры кринжатор альтуха кибер киберспорт геймер геймерша
+		катка лобби рейтинг ранг тир имбалансный оп вантап ваншот хедшот кемпер кемперить
+		нубик пати пативейн тусить туса тусовка тусовщик хата вписон оффлайн онлайн
+		аватарка ава авка никнейм ник бан мут репорт модер админ сервер дискорд тг
+		телега паблик пост репост коммент лайкос подписота подписчик хайлайты
+		селфи сэлфи фоточка фотка луки лук образ эстетика эстетичный вайбик
+		моветон кринжово
+	`.trim().split(/\s+/);
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $.$bog_filword_dict_anime = `
+		аниме манга мангака манхва маньхуа вебтун ранобэ отаку анимешник анимешница
+		вайфу хасбендо кавай кавайный няша ня няшка сенпай семпай кохай сенсей тян кун
+		сама чан цундере яндере кудере дандере генки моэ чиби сёнэн сёдзё сэйнэн дзёсэй
+		кодомо исекай попаданец меха спокон гарем косплей косплеер фансаб фандаб онгоинг
+		филлер опенинг эндинг арка тайтл сэйю аниматор додзинси бисёнэн бисёдзё неко
+		кошкодевочка кицунэ ёкай они тануки ками мико сакура катана самурай ниндзя шиноби
+		куноичи сюрикен кунай ронин сёгун додзё кимоно юката рамен онигири бенто моти
+		данго такояки суши ханами мацури тории бака нани сугой аригато сайонара охайо
+		итадакимас ганбатте кампай чакра шаринган бьякуган расенган чидори хокаге коноха
+		акацуки биджу джинчурики титан шинигами синигами занпакто банкай пустой квинси
+		проклятие маг причуда герой злодей хашира клинок демон охотник пират хаки
+		хокаге бенто покемон тренер покебол эволюция гача шипперить пейринг канон
+		фанарт фандом спойлер сезон тизер эпизод серия студия режиссёр мангака
+		Наруто Блич Ванпис Евангелион Покемон Сейлормун Торадора Гинтама Бакуман
+		Хайкью Берсерк Паразит Дороро Ванпанчмен Хеллсинг Тригун Фрирен Клэннад
+		Гоку Вегета Гохан Пикколо Фриза Бульма Саске Итачи Какаши Хината Гаара Джирайя
+		Цунаде Орочимару Мадара Обито Минато Луффи Зоро Нами Санджи Чоппер Робин Фрэнки
+		Брук Усопп Шанкс Эйс Сабо Кайдо Эрен Микаса Армин Леви Ханджи Райнер Лайт Рюк
+		Миса Гон Киллуа Курапика Леорио Хисока Ичиго Рукия Орихиме Айзен Урахара Бьякуя
+		Кенпачи Танджиро Незуко Зеницу Иноске Ренгоку Шинобу Мицури Тенген Годжо Сукуна
+		Юджи Мегуми Нобара Гето Махито Деку Бакуго Тодороки Урарака Всемогущий Сайтама
+		Генос Аска Синдзи Тоторо Пикачу Эдвард Альфонс Рой Рем Эмилия Субару Аква Мегумин
+		Даркнесс Кадзума Лелуш Окабэ Курису Усаги Аня Лойд Йор Ферн Штарк Денджи Пауэр
+		Макима Аки Тайга Рюдзи Синра Мэлиодас Эсканор Бан Кинг Мерлин Ёруичи Гинко
+	`.trim().split(/\s+/);
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    function $mol_wait_timeout_async(timeout) {
+        const promise = new $mol_promise();
+        const task = new this.$mol_after_timeout(timeout, () => promise.done());
+        return Object.assign(promise, {
+            destructor: () => task.destructor()
+        });
+    }
+    $.$mol_wait_timeout_async = $mol_wait_timeout_async;
+    function $mol_wait_timeout(timeout) {
+        return this.$mol_wire_sync(this).$mol_wait_timeout_async(timeout);
+    }
+    $.$mol_wait_timeout = $mol_wait_timeout;
+})($ || ($ = {}));
 
 ;
 "use strict";
@@ -7716,22 +10500,68 @@ var $;
 var $;
 (function ($) {
     class $bog_filword_words extends $mol_object {
-        static api() {
-            return 'https://ru.wiktionary.org/w/api.php';
-        }
-        static anime_categories() {
-            return ['Жаргон анимешников/ru', 'Аниме/ru'];
-        }
-        static slang_categories() {
-            return ['Молодёжные выражения/ru'];
-        }
-        static rude_categories() {
-            return ['Грубые выражения/ru', 'Вульгаризмы/ru', 'Обсценная лексика/ru'];
-        }
         static stop() {
-            return /ху[йеёия]|пизд|[её]б[аулн]|бля|жоп|^ср[аеу]|ссат|ссыкот|ссан|муд[аоя]|дроч|пид[оа]р|гандон|шлюх|залуп|минет|фап|п[её]рд|говн|манд[аоу]|елд|трах|порн|лоли|яой|эччи|хентай|аскофаг|задрот|сос[ау]т|сиськ|педик|гей|нигер|яйк|секс|сперм|бухл|нарк/;
+            return /ху[йеёия]|пизд|[её]б[аулн]|бля|жоп|^ср[аеу]|ссат|ссыкот|ссан|муд[аоя]|дроч|пид[оа]р|гандон|шлюх|залуп|минет|фап|п[её]рд|говн|манд[аоу]|елд|трах|порн|лоли|яой|эччи|хентай|задрот|сос[ау]т|сиськ|педик|нигер|секс|сперм/;
         }
-        static uri(category, next) {
+        static normalize(title) {
+            if (!/^[а-яё]{3,12}$/i.test(title))
+                return '';
+            const word = title.toLowerCase();
+            if (this.stop().test(word))
+                return '';
+            return word.toUpperCase();
+        }
+        static clean(titles) {
+            return [...new Set(titles.map(title => this.normalize(title)).filter(Boolean))];
+        }
+        static slang() {
+            return this.clean($bog_filword_dict_slang);
+        }
+        static anime() {
+            return this.clean($bog_filword_dict_anime);
+        }
+        static shiki() {
+            return 'https://shikimori.io/api/';
+        }
+        static fandoms(query) {
+            if (query)
+                this.$.$mol_wait_timeout(400);
+            const params = new URLSearchParams({ order: 'popularity', limit: '50' });
+            if (query)
+                params.set('search', query);
+            const list = this.$.$mol_fetch.json(this.shiki() + 'animes?' + params);
+            return Object.fromEntries(list.map(anime => [String(anime.id), anime.russian || anime.name]));
+        }
+        static fandom_info(id) {
+            return this.$.$mol_fetch.json(this.shiki() + `animes/${id}`);
+        }
+        static heroes(id) {
+            const roles = this.$.$mol_fetch.json(this.shiki() + `animes/${id}/roles`);
+            const main = [];
+            const rest = [];
+            for (const role of roles) {
+                const names = (role.character?.russian ?? '').split(/[\s-]+/);
+                if (names.some(name => /^[а-яё]/.test(name)))
+                    continue;
+                if (role.roles.includes('Main'))
+                    main.push(...names);
+                else
+                    rest.push(...names);
+            }
+            return [...main, ...rest];
+        }
+        static wikis() {
+            return {
+                naruto: ['naruto', 'Дзюцу'],
+                bleach: ['bleach', 'Приёмы'],
+                jujutsu_kaisen: ['jujutsu-kaisen', 'Техники'],
+                demon_slayer: ['kimetsu-no-yaiba', 'Демоны'],
+                boku_no_hero_academia: ['myheroacademia', 'Причуды'],
+                chainsaw_man: ['chainsaw-man', 'Демоны'],
+                pokemon: ['pokemon', 'Покемоны'],
+            };
+        }
+        static wiki_uri(wiki, category, next) {
             const params = new URLSearchParams({
                 action: 'query',
                 list: 'categorymembers',
@@ -7744,13 +10574,13 @@ var $;
             });
             if (next)
                 params.set('cmcontinue', next);
-            return this.api() + '?' + params;
+            return `https://${wiki}.fandom.com/ru/api.php?${params}`;
         }
-        static titles(category) {
+        static wiki_titles([wiki, category]) {
             const titles = [];
             let next = '';
-            for (let page = 0; page < 5; ++page) {
-                const res = this.$.$mol_fetch.json(this.uri(category, next));
+            for (let page = 0; page < 6; ++page) {
+                const res = this.$.$mol_fetch.json(this.wiki_uri(wiki, category, next));
                 titles.push(...(res.query?.categorymembers ?? []).map(member => member.title));
                 next = res.continue?.cmcontinue ?? '';
                 if (!next)
@@ -7758,42 +10588,13 @@ var $;
             }
             return titles;
         }
-        static normalize(title) {
-            if (!/^[а-яё]{3,10}$/i.test(title))
-                return '';
-            const word = title.toLowerCase();
-            if (this.stop().test(word))
-                return '';
-            return word.toUpperCase();
-        }
-        static collect(categories) {
-            const lists = $mol_wire_race(...categories.map(category => () => this.titles(category)));
-            return lists.flat();
-        }
-        static rude() {
-            return new Set(this.collect(this.rude_categories()).map(title => title.toLowerCase()));
-        }
-        static shiki() {
-            return 'https://shikimori.io/api/';
-        }
-        static shiki_top() {
-            return 10;
-        }
-        static heroes() {
+        static terms(id) {
             try {
-                const top = this.$.$mol_fetch.json(this.shiki() + `animes?order=popularity&limit=${this.shiki_top()}`);
-                const names = top
-                    .map(anime => anime.russian.replace(/[!?.]+$/, ''))
-                    .filter(title => !/\s/.test(title));
-                for (const anime of top) {
-                    const roles = this.$.$mol_fetch.json(this.shiki() + `animes/${anime.id}/roles`);
-                    for (const role of roles) {
-                        if (!role.roles.includes('Main'))
-                            continue;
-                        names.push(...(role.character?.russian ?? '').split(/\s+/));
-                    }
-                }
-                return names;
+                const wiki = this.wikis()[this.fandom_info(id).franchise ?? ''];
+                if (!wiki)
+                    return [];
+                const [host, ...categories] = wiki;
+                return $mol_wire_race(...categories.map(category => () => this.wiki_titles([host, category]))).flat();
             }
             catch (error) {
                 if ($mol_promise_like(error))
@@ -7801,32 +10602,35 @@ var $;
                 return [];
             }
         }
-        static list(topic) {
-            const [rude, titles] = $mol_wire_race(() => this.rude(), () => topic === 'anime'
-                ? $mol_wire_race(() => this.collect(this.anime_categories()), () => this.heroes()).flat()
-                : this.collect(this.slang_categories()));
-            const words = titles
-                .filter(title => !rude.has(title.toLowerCase()))
-                .map(title => this.normalize(title))
-                .filter(Boolean);
-            return [...new Set(words)];
+        static fandom(id) {
+            const [heroes, terms] = $mol_wire_race(() => this.heroes(id), () => this.terms(id));
+            return this.clean([...heroes, ...terms]);
         }
     }
     __decorate([
-        $mol_mem_key
-    ], $bog_filword_words, "titles", null);
-    __decorate([
-        $mol_mem_key
-    ], $bog_filword_words, "collect", null);
+        $mol_mem
+    ], $bog_filword_words, "slang", null);
     __decorate([
         $mol_mem
-    ], $bog_filword_words, "rude", null);
+    ], $bog_filword_words, "anime", null);
     __decorate([
-        $mol_mem
+        $mol_mem_key
+    ], $bog_filword_words, "fandoms", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "fandom_info", null);
+    __decorate([
+        $mol_mem_key
     ], $bog_filword_words, "heroes", null);
     __decorate([
         $mol_mem_key
-    ], $bog_filword_words, "list", null);
+    ], $bog_filword_words, "wiki_titles", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "terms", null);
+    __decorate([
+        $mol_mem_key
+    ], $bog_filword_words, "fandom", null);
     $.$bog_filword_words = $bog_filword_words;
 })($ || ($ = {}));
 
@@ -7862,77 +10666,153 @@ var $;
         ];
     }
     $.$bog_filword_grid_near = $bog_filword_grid_near;
-    function $bog_filword_grid_path(size, random = Math.random) {
-        let path = [];
-        for (let row = 0; row < size; ++row) {
-            for (let col = 0; col < size; ++col) {
-                path.push(row * size + (row % 2 ? size - 1 - col : col));
-            }
-        }
-        for (let step = 0; step < size * size * 30; ++step) {
-            if (random() < .5)
-                path.reverse();
-            const near = $bog_filword_grid_near(path[0], size);
-            const index = path.indexOf(near[Math.floor(random() * near.length)]);
-            if (index < 2)
+    function $bog_filword_grid_parts(free, size) {
+        const seen = new Set();
+        const parts = [];
+        for (const cell of free) {
+            if (seen.has(cell))
                 continue;
-            path = [...path.slice(0, index).reverse(), ...path.slice(index)];
-        }
-        return path;
-    }
-    $.$bog_filword_grid_path = $bog_filword_grid_path;
-    function $bog_filword_grid_cut(total, stock) {
-        const lengths = [...stock.keys()];
-        const dead = new Set();
-        const left = new Map(stock);
-        const cut = [];
-        const fill = (rest) => {
-            if (rest === 0)
-                return true;
-            const key = rest + ':' + lengths.map(len => left.get(len)).join(',');
-            if (dead.has(key))
-                return false;
-            for (const len of $mol_array_shuffle(lengths)) {
-                if (len > rest || !left.get(len))
-                    continue;
-                left.set(len, left.get(len) - 1);
-                cut.push(len);
-                if (fill(rest - len))
-                    return true;
-                cut.pop();
-                left.set(len, left.get(len) + 1);
+            const queue = [cell];
+            seen.add(cell);
+            for (let index = 0; index < queue.length; ++index) {
+                for (const next of $bog_filword_grid_near(queue[index], size)) {
+                    if (!free.has(next) || seen.has(next))
+                        continue;
+                    seen.add(next);
+                    queue.push(next);
+                }
             }
-            dead.add(key);
-            return false;
-        };
-        if (!fill(total))
-            return null;
-        return cut;
+            parts.push(queue.length);
+        }
+        return parts;
     }
-    $.$bog_filword_grid_cut = $bog_filword_grid_cut;
-    function $bog_filword_grid(words, size, random = Math.random) {
+    $.$bog_filword_grid_parts = $bog_filword_grid_parts;
+    function $bog_filword_grid_cover(cells, size, stock, random = Math.random) {
+        const free = new Set(cells);
+        const left = new Map(stock);
+        const lengths = [...stock.keys()].sort((a, b) => a - b);
+        const min = lengths[0] ?? Infinity;
+        const paths = [];
+        const degree = (cell) => $bog_filword_grid_near(cell, size).filter(next => free.has(next)).length;
+        while (free.size) {
+            let start = -1;
+            let best = Infinity;
+            for (const cell of free) {
+                const deg = degree(cell);
+                if (deg < best || (deg === best && random() < .3))
+                    [start, best] = [cell, deg];
+            }
+            const wanted = lengths.filter(len => left.get(len) > 0 && len <= free.size);
+            if (!wanted.length)
+                return null;
+            const target = wanted[Math.floor(random() * wanted.length)];
+            const path = [start];
+            free.delete(start);
+            while (path.length < target) {
+                const options = $bog_filword_grid_near(path.at(-1), size)
+                    .filter(next => free.has(next))
+                    .map(next => [next, degree(next) + random() * 1.2])
+                    .sort((a, b) => a[1] - b[1]);
+                if (!options.length)
+                    break;
+                path.push(options[0][0]);
+                free.delete(options[0][0]);
+            }
+            while (path.length > min && !left.get(path.length))
+                free.add(path.pop());
+            if (!left.get(path.length))
+                return null;
+            left.set(path.length, left.get(path.length) - 1);
+            paths.push(path);
+            if ($bog_filword_grid_parts(free, size).some(part => part < min))
+                return null;
+        }
+        return paths;
+    }
+    $.$bog_filword_grid_cover = $bog_filword_grid_cover;
+    function $bog_filword_grid(words, size, cells = Array.from({ length: size * size }, (_, cell) => cell), random = Math.random) {
         const pool = new Map();
         for (const word of new Set(words)) {
             pool.set(word.length, [...pool.get(word.length) ?? [], word]);
         }
         const stock = new Map([...pool].map(([len, list]) => [len, list.length]));
-        const cut = $bog_filword_grid_cut(size * size, stock);
-        if (!cut)
-            return $mol_fail(new Error('Слов не хватает на такую сетку'));
-        const path = $bog_filword_grid_path(size, random);
-        const letters = Array(size * size).fill('');
-        const placed = [];
-        let start = 0;
-        for (const len of cut) {
-            const word = pool.get(len).shift();
-            const cells = path.slice(start, start + len);
-            cells.forEach((cell, index) => letters[cell] = word[index]);
-            placed.push({ word, cells });
-            start += len;
+        let paths = null;
+        for (let attempt = 0; attempt < 300 && !paths; ++attempt) {
+            paths = $bog_filword_grid_cover(cells, size, stock, random);
         }
-        return { size, letters, placed };
+        if (!paths)
+            return $mol_fail(new Error('Слов не хватает на такую сетку'));
+        const letters = Array(size * size).fill('');
+        const placed = paths.map(path => {
+            const word = pool.get(path.length).shift();
+            path.forEach((cell, index) => letters[cell] = word[index]);
+            return { word, cells: path };
+        });
+        return { size, cells, letters, placed };
     }
     $.$bog_filword_grid = $bog_filword_grid;
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    const star = Array.from({ length: 10 }, (_, index) => {
+        const angle = Math.PI * index / 5;
+        const radius = index % 2 ? .48 : 1.02;
+        return [radius * Math.sin(angle), .1 - radius * Math.cos(angle)];
+    });
+    function inside(poly, x, y) {
+        let hit = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const [xi, yi] = poly[i];
+            const [xj, yj] = poly[j];
+            if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi)
+                hit = !hit;
+        }
+        return hit;
+    }
+    $.$bog_filword_shape_all = {
+        square: () => true,
+        circle: (x, y) => x * x + y * y <= 1,
+        heart: (x, y) => Math.hypot(x + .5, y + .45) <= .52
+            || Math.hypot(x - .5, y + .45) <= .52
+            || (y >= -.45 && Math.abs(x) <= (1 - y) * .69),
+        diamond: (x, y) => Math.abs(x) + Math.abs(y) <= 1.05,
+        cross: (x, y) => Math.abs(x) <= .36 || Math.abs(y) <= .36,
+        triangle: (x, y) => Math.abs(x) <= (y + 1) / 2 + .05,
+        star: (x, y) => inside(star, x, y),
+    };
+    function $bog_filword_shape(name, size) {
+        const test = $.$bog_filword_shape_all[name];
+        const cells = new Set();
+        for (let row = 0; row < size; ++row) {
+            for (let col = 0; col < size; ++col) {
+                if (test((col + .5) / size * 2 - 1, (row + .5) / size * 2 - 1))
+                    cells.add(row * size + col);
+            }
+        }
+        let best = [];
+        const seen = new Set();
+        for (const cell of cells) {
+            if (seen.has(cell))
+                continue;
+            const part = [cell];
+            seen.add(cell);
+            for (let index = 0; index < part.length; ++index) {
+                for (const next of $bog_filword_grid_near(part[index], size)) {
+                    if (!cells.has(next) || seen.has(next))
+                        continue;
+                    seen.add(next);
+                    part.push(next);
+                }
+            }
+            if (part.length > best.length)
+                best = part;
+        }
+        return best.sort((a, b) => a - b);
+    }
+    $.$bog_filword_shape = $bog_filword_shape;
 })($ || ($ = {}));
 
 ;
@@ -7949,8 +10829,38 @@ var $;
             theme_dark() {
                 return this.$.$mol_print.active() ? '$mol_theme_light' : super.theme_dark();
             }
-            size() {
-                return Number(this.size_option());
+            arg(key, next) {
+                return this.$.$mol_state_arg.value(key, next) ?? undefined;
+            }
+            topic(next) {
+                return this.arg('topic', next) ?? super.topic();
+            }
+            fandom(next) {
+                return this.arg('fandom', next) ?? super.fandom();
+            }
+            shape(next) {
+                return this.arg('shape', next) ?? super.shape();
+            }
+            size(next) {
+                const arg = this.arg('size', next === undefined ? undefined : String(next));
+                return arg ? Number(arg) : super.size();
+            }
+            controls() {
+                return super.controls().filter(view => view !== this.Fandom() || this.topic() === 'fandom');
+            }
+            fandom_dictionary() {
+                const fandom = this.fandom();
+                const found = this.$.$bog_filword_words.fandoms(this.fandom_query());
+                if (fandom in found)
+                    return found;
+                return { [fandom]: this.$.$bog_filword_words.fandom_info(fandom).russian, ...found };
+            }
+            side_count() {
+                const size = Math.round(this.size());
+                return Number.isFinite(size) ? Math.min(20, Math.max(5, size)) : 10;
+            }
+            side_style() {
+                return String(this.side_count());
             }
             seed(next = 0) {
                 return next;
@@ -7958,10 +10868,13 @@ var $;
             pool() {
                 this.seed();
                 const words = this.$.$bog_filword_words;
-                const topic = this.topic();
-                if (topic === 'anime' || topic === 'slang')
-                    return $mol_array_shuffle(words.list(topic));
-                const [anime, slang] = $mol_wire_race(() => $mol_array_shuffle(words.list('anime')), () => $mol_array_shuffle(words.list('slang')));
+                const anime = $mol_array_shuffle(words.anime());
+                const slang = $mol_array_shuffle(words.slang());
+                switch (this.topic()) {
+                    case 'anime': return anime;
+                    case 'slang': return slang;
+                    case 'fandom': return [...$mol_array_shuffle(words.fandom(this.fandom())), ...anime];
+                }
                 const mix = [];
                 for (let index = 0; index < Math.max(anime.length, slang.length); ++index) {
                     if (index < anime.length)
@@ -7971,31 +10884,50 @@ var $;
                 }
                 return mix;
             }
+            shape_cells() {
+                const shape = this.shape();
+                const name = (shape in $bog_filword_shape_all ? shape : 'square');
+                return $bog_filword_shape(name, this.side_count());
+            }
             field() {
-                return $bog_filword_grid(this.pool(), this.size());
+                return $bog_filword_grid(this.pool(), this.side_count(), this.shape_cells());
             }
             owner() {
                 const owner = [];
                 this.field().placed.forEach((item, index) => item.cells.forEach(cell => owner[cell] = index));
                 return owner;
             }
+            bounds() {
+                const side = this.side_count();
+                const rows = this.shape_cells().map(cell => Math.floor(cell / side));
+                const cols = this.shape_cells().map(cell => cell % side);
+                return {
+                    rows: [Math.min(...rows), Math.max(...rows)],
+                    cols: [Math.min(...cols), Math.max(...cols)],
+                };
+            }
             rows() {
-                return Array.from({ length: this.size() }, (_, row) => this.Row(row));
+                const [from, till] = this.bounds().rows;
+                return Array.from({ length: till - from + 1 }, (_, index) => this.Row(from + index));
             }
             cells(row) {
-                return Array.from({ length: this.size() }, (_, col) => this.Cell([row, col]));
+                const [from, till] = this.bounds().cols;
+                return Array.from({ length: till - from + 1 }, (_, index) => this.Cell([row, from + index]));
             }
             cell([row, col]) {
-                return row * this.size() + col;
+                return row * this.side_count() + col;
             }
             letter(id) {
                 return this.field().letters[this.cell(id)];
             }
+            cell_void(id) {
+                return !this.letter(id);
+            }
             cell_answer(id) {
-                return this.answers();
+                return this.answers() && !this.cell_void(id);
             }
             cell_hue(id) {
-                return `${this.owner()[this.cell(id)] * 137.5 % 360}deg`;
+                return `${(this.owner()[this.cell(id)] ?? 0) * 137.5 % 360}deg`;
             }
             words() {
                 return this.field().placed.map(item => item.word).sort();
@@ -8015,16 +10947,25 @@ var $;
         }
         __decorate([
             $mol_mem
+        ], $bog_filword_app.prototype, "fandom_dictionary", null);
+        __decorate([
+            $mol_mem
         ], $bog_filword_app.prototype, "seed", null);
         __decorate([
             $mol_mem
         ], $bog_filword_app.prototype, "pool", null);
         __decorate([
             $mol_mem
+        ], $bog_filword_app.prototype, "shape_cells", null);
+        __decorate([
+            $mol_mem
         ], $bog_filword_app.prototype, "field", null);
         __decorate([
             $mol_mem
         ], $bog_filword_app.prototype, "owner", null);
+        __decorate([
+            $mol_mem
+        ], $bog_filword_app.prototype, "bounds", null);
         __decorate([
             $mol_mem
         ], $bog_filword_app.prototype, "rows", null);
@@ -8039,7 +10980,7 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_style_attach("bog/filword/app/app.view.css", "@media print {\n\n\thtml,\n\tbody,\n\t[bog_filword_app] {\n\t\tbackground: #fff;\n\t\tcolor: #000;\n\t\tbox-shadow: none;\n\t}\n\n\t[bog_filword_app_head],\n\t[bog_filword_app_foot] {\n\t\tdisplay: none;\n\t}\n\n}\n");
+    $mol_style_attach("bog/filword/app/app.view.css", "[bog_filword_app_cell] {\n\t--bog_filword_app_cell_size: min( 2.75rem, calc( ( 100vw - 3rem ) / var(--bog_filword_app_side) ), calc( 42rem / var(--bog_filword_app_side) ) );\n\twidth: var(--bog_filword_app_cell_size);\n\theight: var(--bog_filword_app_cell_size);\n\tfont-size: calc( var(--bog_filword_app_cell_size) * .55 );\n}\n\n@media print {\n\n\thtml,\n\tbody,\n\t[bog_filword_app] {\n\t\tbackground: #fff;\n\t\tcolor: #000;\n\t\tbox-shadow: none;\n\t}\n\n\t[bog_filword_app_head],\n\t[bog_filword_app_controls],\n\t[bog_filword_app_foot] {\n\t\tdisplay: none;\n\t}\n\n}\n");
 })($ || ($ = {}));
 
 ;
@@ -8049,9 +10990,24 @@ var $;
     var $$;
     (function ($$) {
         const { rem } = $mol_style_unit;
+        const line = { width: '1px', style: 'solid', color: $mol_theme.text };
         $mol_style_define($bog_filword_app, {
             Tools: {
                 flex: { wrap: 'wrap' },
+            },
+            Controls: {
+                flex: { wrap: 'wrap' },
+                justify: { content: 'center' },
+                align: { items: 'center' },
+                gap: $mol_gap.space,
+                padding: $mol_gap.block,
+            },
+            Shape: {
+                font: { size: rem(1.25) },
+            },
+            Size_box: {
+                align: { items: 'center' },
+                gap: $mol_gap.space,
             },
             Sheet: {
                 flex: { direction: 'column' },
@@ -8061,22 +11017,20 @@ var $;
             },
             Grid: {
                 flex: { direction: 'column' },
-                border: {
-                    top: { width: '2px', style: 'solid', color: $mol_theme.text },
-                    left: { width: '2px', style: 'solid', color: $mol_theme.text },
-                },
+                padding: { top: '1px', left: '1px' },
             },
             Cell: {
-                width: rem(2.75),
-                height: rem(2.75),
                 justify: { content: 'center' },
                 align: { items: 'center' },
-                font: { size: rem(1.5), weight: 'bold' },
-                border: {
-                    right: { width: '1px', style: 'solid', color: $mol_theme.text },
-                    bottom: { width: '1px', style: 'solid', color: $mol_theme.text },
-                },
+                font: { weight: 'bold' },
+                border: { top: line, right: line, bottom: line, left: line },
+                margin: { top: '-1px', left: '-1px' },
                 '@': {
+                    bog_filword_app_void: {
+                        true: {
+                            visibility: 'hidden',
+                        },
+                    },
                     bog_filword_app_answer: {
                         true: {
                             background: { color: 'hsl( var(--bog_filword_app_hue), 80%, 75% )' },
@@ -8089,7 +11043,7 @@ var $;
                 flex: { wrap: 'wrap' },
                 justify: { content: 'center' },
                 gap: $mol_gap.space,
-                maxWidth: rem(40),
+                maxWidth: rem(42),
             },
             Word: {
                 padding: $mol_gap.space,
@@ -8209,9 +11163,6 @@ var $;
         },
     });
 })($ || ($ = {}));
-
-;
-"use strict";
 
 ;
 "use strict";
@@ -9670,24 +12621,6 @@ var $;
 ;
 "use strict";
 var $;
-(function ($) {
-    function $mol_wait_timeout_async(timeout) {
-        const promise = new $mol_promise();
-        const task = new this.$mol_after_timeout(timeout, () => promise.done());
-        return Object.assign(promise, {
-            destructor: () => task.destructor()
-        });
-    }
-    $.$mol_wait_timeout_async = $mol_wait_timeout_async;
-    function $mol_wait_timeout(timeout) {
-        return this.$mol_wire_sync(this).$mol_wait_timeout_async(timeout);
-    }
-    $.$mol_wait_timeout = $mol_wait_timeout;
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
 (function ($_1) {
     var $$;
     (function ($$) {
@@ -10409,20 +13342,6 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    var $$;
-    (function ($$) {
-        $mol_test({
-            async "Get and parse"($) {
-                $mol_assert_equal(await $mol_wire_async($mol_fetch).text('data:text/plain,foo'), 'foo');
-            },
-        });
-    })($$ = $_1.$$ || ($_1.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
     $mol_test({
         async 'exec timeout auto kill child process'($) {
             let close_mock = () => { };
@@ -10630,19 +13549,54 @@ var $;
 ;
 "use strict";
 var $;
+(function ($) {
+    $mol_test_mocks.push(context => {
+        class $mol_state_arg_mock extends $mol_state_arg {
+            static $ = context;
+            static href(next) { return next || ''; }
+            static go(next) {
+                this.href(this.link(next));
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_state_arg_mock, "href", null);
+        __decorate([
+            $mol_action
+        ], $mol_state_arg_mock, "go", null);
+        context.$mol_state_arg = $mol_state_arg_mock;
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
 (function ($_1) {
-    function $bog_filword_words_mock($, pages, shiki = {}) {
+    var $$;
+    (function ($$) {
+        $mol_test({
+            async "Get and parse"($) {
+                $mol_assert_equal(await $mol_wire_async($mol_fetch).text('data:text/plain,foo'), 'foo');
+            },
+        });
+    })($$ = $_1.$$ || ($_1.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    function $bog_filword_words_mock($, answers) {
         $.$mol_fetch = class extends $.$mol_fetch {
             static json(input) {
                 const uri = new URL(String(input));
-                if (uri.hostname === 'shikimori.io') {
-                    const answer = shiki[uri.pathname + uri.search];
-                    if (answer === undefined)
-                        return $mol_fail(new Error('Shikimori is down'));
-                    return answer;
-                }
-                const category = uri.searchParams.get('cmtitle').replace('Категория:', '');
-                return { query: { categorymembers: (pages[category] ?? []).map(title => ({ title })) } };
+                const key = uri.hostname.endsWith('fandom.com')
+                    ? uri.hostname.split('.')[0] + ':' + uri.searchParams.get('cmtitle')
+                    : uri.pathname + uri.search;
+                const answer = answers[key];
+                if (answer === undefined)
+                    return $mol_fail(new Error('offline: ' + key));
+                return answer;
             }
         };
         $.$bog_filword_words = class extends $bog_filword_words {
@@ -10651,38 +13605,66 @@ var $;
     }
     $_1.$bog_filword_words_mock = $bog_filword_words_mock;
     $mol_test({
-        'slang keeps single words without rude ones'($) {
-            $bog_filword_words_mock($, {
-                'Молодёжные выражения/ru': ['кринж', 'жиза', 'а банана не хочешь?', 'ауф', 'бомбить', 'шняга', 'жопис', 'ок', 'выпендриваться'],
-                'Грубые выражения/ru': ['шняга'],
-            });
-            $mol_assert_equal($.$bog_filword_words.list('slang').join(','), 'КРИНЖ,ЖИЗА,АУФ,БОМБИТЬ');
+        'dictionaries are upper case single words'($) {
+            $bog_filword_words_mock($, {});
+            for (const word of [...$.$bog_filword_words.slang(), ...$.$bog_filword_words.anime()]) {
+                $mol_assert_ok(/^[А-ЯЁ]{3,12}$/.test(word));
+            }
+            $mol_assert_ok($.$bog_filword_words.slang().includes('КРИНЖ'));
+            $mol_assert_ok($.$bog_filword_words.anime().includes('НАРУТО'));
         },
-        'anime merges wiki jargon without duplicates and survives shikimori outage'($) {
-            $bog_filword_words_mock($, {
-                'Жаргон анимешников/ru': ['кавай', 'вайфу', 'отаку'],
-                'Аниме/ru': ['отаку', 'сёнэн', 'обычный японский школьник'],
-            });
-            $mol_assert_equal($.$bog_filword_words.list('anime').join(','), 'КАВАЙ,ВАЙФУ,ОТАКУ,СЁНЭН');
+        'rude words never pass'($) {
+            $mol_assert_equal($bog_filword_words.clean(['кринж', 'жопис', 'сексануть', 'а банана не хочешь?', 'ок']).join(), 'КРИНЖ');
         },
-        'anime takes one word titles and main heroes from shikimori'($) {
+        'fandom takes heroes main first and wiki terms'($) {
             $bog_filword_words_mock($, {
-                'Жаргон анимешников/ru': ['кавай'],
-            }, {
-                '/api/animes?order=popularity&limit=10': [
-                    { id: 1, russian: 'Атака титанов' },
-                    { id: 2, russian: 'Торадора!' },
-                ],
-                '/api/animes/1/roles': [
-                    { roles: ['Main'], character: { russian: 'Эрен Йегер' } },
-                    { roles: ['Supporting'], character: { russian: 'Ханджи Зоэ' } },
+                '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: 'naruto' },
+                '/api/animes/20/roles': [
+                    { roles: ['Supporting'], character: { russian: 'Майто Гай' } },
+                    { roles: ['Supporting'], character: { russian: 'Старейшина клана Хьюга' } },
+                    { roles: ['Main'], character: { russian: 'Наруто Узумаки' } },
                     { roles: ['Main'], character: null },
                 ],
-                '/api/animes/2/roles': [
-                    { roles: ['Main'], character: { russian: 'Тайга Айсака' } },
-                ],
+                'naruto:Категория:Дзюцу': { query: { categorymembers: [{ title: 'Расенган' }, { title: 'Техника Теневого Клонирования' }] } },
             });
-            $mol_assert_equal($.$bog_filword_words.list('anime').join(','), 'КАВАЙ,ТОРАДОРА,ЭРЕН,ЙЕГЕР,ТАЙГА,АЙСАКА');
+            $mol_assert_equal($.$bog_filword_words.fandom('20').join(), 'НАРУТО,УЗУМАКИ,МАЙТО,ГАЙ,РАСЕНГАН');
+        },
+        'fandom survives wiki outage'($) {
+            $bog_filword_words_mock($, {
+                '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: 'naruto' },
+                '/api/animes/20/roles': [{ roles: ['Main'], character: { russian: 'Саске Учиха' } }],
+            });
+            $mol_assert_equal($.$bog_filword_words.fandom('20').join(), 'САСКЕ,УЧИХА');
+        },
+        'fandoms list maps ids to russian titles'($) {
+            $bog_filword_words_mock($, {
+                '/api/animes?order=popularity&limit=50': [{ id: 20, russian: 'Наруто', name: 'Naruto' }, { id: 1, russian: '', name: 'Bebop' }],
+            });
+            $mol_assert_like($.$bog_filword_words.fandoms(''), { 20: 'Наруто', 1: 'Bebop' });
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'square takes every cell'() {
+            $mol_assert_equal($bog_filword_shape('square', 5).length, 25);
+        },
+        'every shape is one connected area inside the grid'() {
+            for (const name of Object.keys($bog_filword_shape_all)) {
+                const cells = $bog_filword_shape(name, 12);
+                $mol_assert_ok(cells.length > 30);
+                $mol_assert_ok(cells.every(cell => cell >= 0 && cell < 144));
+                $mol_assert_equal($bog_filword_grid_parts(new Set(cells), 12).length, 1);
+            }
+        },
+        'circle leaves corners empty'() {
+            const cells = $bog_filword_shape('circle', 10);
+            $mol_assert_not(cells.includes(0));
+            $mol_assert_ok(cells.includes(55));
         },
     });
 })($ || ($ = {}));
@@ -11248,28 +14230,6 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_test_mocks.push(context => {
-        class $mol_state_arg_mock extends $mol_state_arg {
-            static $ = context;
-            static href(next) { return next || ''; }
-            static go(next) {
-                this.href(this.link(next));
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_state_arg_mock, "href", null);
-        __decorate([
-            $mol_action
-        ], $mol_state_arg_mock, "go", null);
-        context.$mol_state_arg = $mol_state_arg_mock;
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
     $mol_test({
         async 'storage level'() {
             // prevent async in tests
@@ -11423,6 +14383,27 @@ var $;
 ;
 "use strict";
 var $;
+(function ($_1) {
+    $mol_test_mocks.push($ => {
+        class $mol_locale_mock extends $mol_locale {
+            lang(next = 'en') { return next; }
+            static source(lang) {
+                return {};
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_locale_mock.prototype, "lang", null);
+        __decorate([
+            $mol_mem_key
+        ], $mol_locale_mock, "source", null);
+        $.$mol_locale = $mol_locale_mock;
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
 (function ($) {
     $mol_test({
         'null by default'() {
@@ -11441,23 +14422,340 @@ var $;
 
 ;
 "use strict";
+
+;
+"use strict";
+
+;
+"use strict";
 var $;
-(function ($_1) {
-    $mol_test_mocks.push($ => {
-        class $mol_locale_mock extends $mol_locale {
-            lang(next = 'en') { return next; }
-            static source(lang) {
-                return {};
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_locale_mock.prototype, "lang", null);
-        __decorate([
-            $mol_mem_key
-        ], $mol_locale_mock, "source", null);
-        $.$mol_locale = $mol_locale_mock;
+(function ($) {
+    $mol_test({
+        'escape'() {
+            const specials = $mol_regexp.from('.*+?^${}()|[]\\');
+            $mol_assert_equal(specials.source, '\\.\\*\\+\\?\\^\\$\\{\\}\\(\\)\\|\\[\\]\\\\');
+        },
+        'char code'() {
+            const space = $mol_regexp.from(32);
+            $mol_assert_like(' '.match(space), [' ']);
+        },
+        'repeat fixed'() {
+            const { repeat, decimal_only: digit } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            $mol_assert_like('#2020#'.match(year), ['2020']);
+        },
+        'greedy repeat'() {
+            const { repeat, repeat_greedy, latin_only: letter } = $mol_regexp;
+            $mol_assert_like('abc'.match(repeat(letter, 1, 2)), ['a', 'b', 'c']);
+            $mol_assert_like('abc'.match(repeat_greedy(letter, 1, 2)), ['ab', 'c']);
+        },
+        'repeat range'() {
+            const { repeat_greedy, decimal_only: digit } = $mol_regexp;
+            const year = repeat_greedy(digit, 2, 4);
+            $mol_assert_like('#2#'.match(year), null);
+            $mol_assert_like('#20#'.match(year), ['20']);
+            $mol_assert_like('#2020#'.match(year), ['2020']);
+            $mol_assert_like('#20201#'.match(year), ['2020']);
+        },
+        'repeat from'() {
+            const { repeat_greedy, latin_only: letter } = $mol_regexp;
+            const name = repeat_greedy(letter, 2);
+            $mol_assert_like('##'.match(name), null);
+            $mol_assert_like('#a#'.match(name), null);
+            $mol_assert_like('#ab#'.match(name), ['ab']);
+            $mol_assert_like('#abc#'.match(name), ['abc']);
+        },
+        'from string'() {
+            const regexp = $mol_regexp.from('[\\d]');
+            $mol_assert_equal(regexp.source, '\\[\\\\d\\]');
+            $mol_assert_equal(regexp.flags, 'gsu');
+        },
+        'from regexp'() {
+            const regexp = $mol_regexp.from(/[\d]/i);
+            $mol_assert_equal(regexp.source, '[\\d]');
+            $mol_assert_equal(regexp.flags, 'i');
+        },
+        'split'() {
+            const regexp = $mol_regexp.from(';');
+            $mol_assert_like('aaa;bbb;ccc'.split(regexp), ['aaa', ';', 'bbb', ';', 'ccc']);
+            $mol_assert_like('aaa;;ccc'.split(regexp), ['aaa', ';', '', ';', 'ccc']);
+            $mol_assert_like('aaa'.split(regexp), ['aaa']);
+            $mol_assert_like(''.split(regexp), ['']);
+        },
+        'test for matching'() {
+            const regexp = $mol_regexp.from('foo');
+            $mol_assert_like(regexp.test(''), false);
+            $mol_assert_like(regexp.test('fo'), false);
+            $mol_assert_like(regexp.test('foo'), true);
+            $mol_assert_like(regexp.test('foobar'), true);
+            $mol_assert_like(regexp.test('barfoo'), true);
+        },
+        'case ignoring'() {
+            const xxx = $mol_regexp.from('x', { ignoreCase: true });
+            $mol_assert_like(xxx.flags, 'gisu');
+            $mol_assert_like(xxx.exec('xx')[0], 'x');
+            $mol_assert_like(xxx.exec('XX')[0], 'X');
+        },
+        'multiline mode'() {
+            const { end, from } = $mol_regexp;
+            const xxx = from(['x', end], { multiline: true });
+            $mol_assert_like(xxx.exec('x\ny')[0], 'x');
+            $mol_assert_like(xxx.flags, 'gmsu');
+        },
+        'flags override'() {
+            const triplet = $mol_regexp.from($mol_regexp.from(/.../, { ignoreCase: true }), { multiline: true });
+            $mol_assert_like(triplet.toString(), '/.../gmsu');
+        },
+        'sequence'() {
+            const { begin, end, decimal_only: digit, repeat, from } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            const dash = '-';
+            const month = repeat(digit, 2, 2);
+            const day = repeat(digit, 2, 2);
+            const date = from([begin, year, dash, month, dash, day, end]);
+            $mol_assert_like(date.exec('2020-01-02')[0], '2020-01-02');
+        },
+        'optional'() {
+            const name = $mol_regexp.from(['A', ['4']]);
+            $mol_assert_equal('AB'.match(name)[0], 'A');
+            $mol_assert_equal('A4'.match(name)[0], 'A4');
+        },
+        'anon variants'() {
+            const name = $mol_regexp.from(['A', $mol_regexp.vary(['4', '5'])]);
+            $mol_assert_equal('AB'.match(name), null);
+            $mol_assert_equal('A4'.match(name)[0], 'A4');
+            $mol_assert_equal('A5'.match(name)[0], 'A5');
+        },
+        'only groups'() {
+            const regexp = $mol_regexp.from({ dog: '@' });
+            $mol_assert_like([...'#'.matchAll(regexp)][0].groups, undefined);
+            $mol_assert_like([...'@'.matchAll(regexp)][0].groups, { dog: '@' });
+        },
+        'catch skipped'() {
+            const regexp = $mol_regexp.from(/(@)(\d?)/g);
+            $mol_assert_like([...'[[@]]'.matchAll(regexp)].map(f => [...f]), [
+                ['[['],
+                ['@', '@', ''],
+                [']]'],
+            ]);
+        },
+        'enum variants'() {
+            let Sex;
+            (function (Sex) {
+                Sex["male"] = "male";
+                Sex["female"] = "female";
+            })(Sex || (Sex = {}));
+            const sexism = $mol_regexp.from(Sex);
+            $mol_assert_like([...''.matchAll(sexism)].length, 0);
+            $mol_assert_like([...'trans'.matchAll(sexism)][0].groups, undefined);
+            $mol_assert_like([...'male'.matchAll(sexism)][0].groups, { male: 'male', female: '' });
+            $mol_assert_like([...'female'.matchAll(sexism)][0].groups, { male: '', female: 'female' });
+        },
+        'recursive only groups'() {
+            let Sex;
+            (function (Sex) {
+                Sex["male"] = "male";
+                Sex["female"] = "female";
+            })(Sex || (Sex = {}));
+            const sexism = $mol_regexp.from({ Sex });
+            $mol_assert_like([...''.matchAll(sexism)].length, 0);
+            $mol_assert_like([...'male'.matchAll(sexism)][0].groups, { Sex: 'male', male: 'male', female: '' });
+            $mol_assert_like([...'female'.matchAll(sexism)][0].groups, { Sex: 'female', male: '', female: 'female' });
+        },
+        'sequence with groups'() {
+            const { begin, end, decimal_only: digit, repeat, from } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            const dash = '-';
+            const month = repeat(digit, 2, 2);
+            const day = repeat(digit, 2, 2);
+            const regexp = from([begin, { year }, dash, { month }, dash, { day }, end]);
+            const found = [...'2020-01-02'.matchAll(regexp)];
+            $mol_assert_like(found[0].groups, {
+                year: '2020',
+                month: '01',
+                day: '02',
+            });
+        },
+        'sequence with groups of mixed type'() {
+            const prefix = '/';
+            const postfix = '/';
+            const regexp = $mol_regexp.from([{ prefix }, /(\w+)/, { postfix }, /([gumi]*)/]);
+            $mol_assert_like([...'/foo/mi'.matchAll(regexp)], [
+                Object.assign(["/foo/mi", "/", "foo", "/", "mi"], {
+                    groups: {
+                        prefix: '/',
+                        postfix: '/',
+                    },
+                    index: 0,
+                    input: "/",
+                }),
+            ]);
+        },
+        'recursive sequence with groups'() {
+            const { begin, end, decimal_only: digit, repeat, from } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            const dash = '-';
+            const month = repeat(digit, 2, 2);
+            const day = repeat(digit, 2, 2);
+            const regexp = from([
+                begin, { date: [{ year }, dash, { month }] }, dash, { day }, end
+            ]);
+            const found = [...'2020-01-02'.matchAll(regexp)];
+            $mol_assert_like(found[0].groups, {
+                date: '2020-01',
+                year: '2020',
+                month: '01',
+                day: '02',
+            });
+        },
+        'parse multiple'() {
+            const { decimal_only: digit, from } = $mol_regexp;
+            const regexp = from({ digit });
+            $mol_assert_like([...'123'.matchAll(regexp)].map(f => f.groups), [
+                { digit: '1' },
+                { digit: '2' },
+                { digit: '3' },
+            ]);
+        },
+        'named variants'() {
+            const { begin, or, end, from } = $mol_regexp;
+            const sexism = from([
+                begin, 'sex = ', { sex: ['male', or, 'female'] }, end
+            ]);
+            $mol_assert_like([...'sex = male'.matchAll(sexism)][0].groups, { sex: 'male' });
+            $mol_assert_like([...'sex = female'.matchAll(sexism)][0].groups, { sex: 'female' });
+            $mol_assert_like([...'sex = malefemale'.matchAll(sexism)][0].groups, undefined);
+        },
+        'force after'() {
+            const { latin_only: letter, force_after, from } = $mol_regexp;
+            const regexp = from([letter, force_after('.')]);
+            $mol_assert_like('x.'.match(regexp), ['x']);
+            $mol_assert_like('x,'.match(regexp), null);
+        },
+        'forbid after'() {
+            const { latin_only: letter, forbid_after, from } = $mol_regexp;
+            const regexp = from([letter, forbid_after('.')]);
+            $mol_assert_like('x.'.match(regexp), null);
+            $mol_assert_like('x,'.match(regexp), ['x']);
+        },
+        'char except'() {
+            const { char_except, latin_only, tab } = $mol_regexp;
+            const name = char_except(latin_only, tab);
+            $mol_assert_like('a'.match(name), null);
+            $mol_assert_like('\t'.match(name), null);
+            $mol_assert_like('('.match(name), ['(']);
+        },
+        'unicode only'() {
+            const { unicode_only, from } = $mol_regexp;
+            const name = from([
+                unicode_only('Script', 'Cyrillic'),
+                unicode_only('Hex_Digit'),
+            ]);
+            $mol_assert_like('FF'.match(name), null);
+            $mol_assert_like('ФG'.match(name), null);
+            $mol_assert_like('ФF'.match(name), ['ФF']);
+        },
+        'generate by optional with inner group'() {
+            const { begin, end, from } = $mol_regexp;
+            const animals = from([begin, '#', ['^', { dog: '@' }], end]);
+            $mol_assert_equal(animals.generate({}), '#');
+            $mol_assert_equal(animals.generate({ dog: false }), '#');
+            $mol_assert_equal(animals.generate({ dog: true }), '#^@');
+            $mol_assert_fail(() => animals.generate({ dog: '$' }), 'Wrong param: dog=$');
+        },
+        'generate by optional with inner group with variants'() {
+            const { begin, end, from } = $mol_regexp;
+            const animals = from([begin, '#', ['^', { animal: { dog: '@', fox: '&' } }], end]);
+            $mol_assert_equal(animals.generate({}), '#');
+            $mol_assert_equal(animals.generate({ dog: true }), '#^@');
+            $mol_assert_equal(animals.generate({ fox: true }), '#^&');
+            $mol_assert_fail(() => animals.generate({ dog: '$' }), 'Wrong param: dog=$');
+        },
+        'complex example'() {
+            const { begin, end, char_only, char_range, latin_only, slash_back, repeat_greedy, from, } = $mol_regexp;
+            const atom_char = char_only(latin_only, "!#$%&'*+/=?^`{|}~-");
+            const atom = repeat_greedy(atom_char, 1);
+            const dot_atom = from([atom, repeat_greedy(['.', atom])]);
+            const name_letter = char_only(char_range(0x01, 0x08), 0x0b, 0x0c, char_range(0x0e, 0x1f), 0x21, char_range(0x23, 0x5b), char_range(0x5d, 0x7f));
+            const quoted_pair = from([
+                slash_back,
+                char_only(char_range(0x01, 0x09), 0x0b, 0x0c, char_range(0x0e, 0x7f))
+            ]);
+            const name = repeat_greedy({ name_letter, quoted_pair });
+            const quoted_name = from(['"', { name }, '"']);
+            const local_part = from({ dot_atom, quoted_name });
+            const domain = dot_atom;
+            const mail = from([begin, local_part, '@', { domain }, end]);
+            $mol_assert_equal('foo..bar@example.org'.match(mail), null);
+            $mol_assert_equal('foo..bar"@example.org'.match(mail), null);
+            $mol_assert_like([...'foo.bar@example.org'.matchAll(mail)][0].groups, {
+                dot_atom: "foo.bar",
+                quoted_name: "",
+                name: "",
+                name_letter: "",
+                quoted_pair: "",
+                domain: "example.org",
+            });
+            $mol_assert_like([...'"foo..bar"@example.org'.matchAll(mail)][0].groups, {
+                dot_atom: "",
+                quoted_name: '"foo..bar"',
+                name: "foo..bar",
+                name_letter: "r",
+                quoted_pair: "",
+                domain: "example.org",
+            });
+            $mol_assert_equal(mail.generate({ dot_atom: 'foo.bar', domain: 'example.org' }), 'foo.bar@example.org');
+            $mol_assert_equal(mail.generate({ name: 'foo..bar', domain: 'example.org' }), '"foo..bar"@example.org');
+            $mol_assert_fail(() => mail.generate({ dot_atom: 'foo..bar', domain: 'example.org' }), 'Wrong param: dot_atom=foo..bar');
+        },
     });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        $mol_test({
+            'Empty needle'() {
+                const app = new $mol_dimmer;
+                app.needle = () => '  ';
+                app.haystack = () => 'foo  bar';
+                $mol_assert_like(app.strings(), ['foo  bar']);
+            },
+            'Empty haystack'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo  bar';
+                app.haystack = () => '';
+                $mol_assert_like(app.strings(), ['']);
+            },
+            'Not found'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo';
+                app.haystack = () => ' bar ';
+                $mol_assert_like(app.strings(), [' bar ']);
+            },
+            'One found'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo';
+                app.haystack = () => ' barfoo ';
+                $mol_assert_like(app.strings(), [' bar', 'foo', ' ']);
+            },
+            'Multiple found'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo';
+                app.haystack = () => ' foobarfoo foo';
+                $mol_assert_like(app.strings(), [' ', 'foo', 'bar', 'foo', ' ', 'foo']);
+            },
+            'Fuzzy search'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo bar';
+                app.haystack = () => ' barfoo ';
+                $mol_assert_like(app.strings(), [' ', 'bar', '', 'foo', ' ']);
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
 })($ || ($ = {}));
 
 ;
@@ -11493,39 +14791,36 @@ var $;
 var $;
 (function ($) {
     const words = [
-        'КАВАЙ', 'ВАЙФУ', 'ОТАКУ', 'АНИМЕ', 'МАНГА', 'НЯ', 'ЦУНДЕРЕ', 'ЯНДЕРЕ', 'СЁНЭН', 'ЧИБИ',
+        'КАВАЙ', 'ВАЙФУ', 'ОТАКУ', 'АНИМЕ', 'МАНГА', 'ЦУНДЕРЕ', 'ЯНДЕРЕ', 'СЁНЭН', 'ЧИБИ', 'ТЯН',
         'КРИНЖ', 'РОФЛ', 'ВАЙБ', 'ИМБА', 'ХАЙП', 'ЧИЛЛ', 'ЖИЗА', 'КРАШ', 'ФЛЕКС', 'СКУФ',
         'АБОБА', 'БРО', 'АУФ', 'ПИКМИ', 'БУГУРТ', 'ПАДИК', 'ТУСНЯ', 'ПРИКОЛ', 'ТОКСИТЬ', 'ЖИЗНЬ',
-        'КЕК', 'ЛОЛ', 'ХАЙ', 'ЧЕЛ', 'ТЯН', 'КУН', 'ИЗИ', 'НУБ', 'БАН', 'ЛАЙК',
+        'КЕК', 'ЛОЛ', 'ХАЙ', 'ЧЕЛ', 'КУН', 'ИЗИ', 'НУБ', 'БАН', 'ЛАЙК', 'НАРУТО',
     ];
+    function check(grid) {
+        const covered = grid.placed.flatMap(item => item.cells);
+        $mol_assert_equal(covered.length, grid.cells.length);
+        $mol_assert_equal([...covered].sort((a, b) => a - b).join(), grid.cells.join());
+        $mol_assert_equal(new Set(grid.placed.map(item => item.word)).size, grid.placed.length);
+        for (const { word, cells } of grid.placed) {
+            $mol_assert_equal(cells.map(cell => grid.letters[cell]).join(''), word);
+            for (let index = 1; index < cells.length; ++index) {
+                $mol_assert_ok($bog_filword_grid_near(cells[index - 1], grid.size).includes(cells[index]));
+            }
+        }
+    }
     $mol_test({
-        'path visits every cell once through neighbours'() {
-            const size = 7;
-            const path = $bog_filword_grid_path(size);
-            $mol_assert_equal(new Set(path).size, size * size);
-            for (let index = 1; index < path.length; ++index) {
-                $mol_assert_ok($bog_filword_grid_near(path[index - 1], size).includes(path[index]));
-            }
+        'square is fully covered by snakes of words'() {
+            check($bog_filword_grid(words, 8));
         },
-        'cut sums up to total within stock'() {
-            const stock = new Map([[3, 2], [5, 4]]);
-            const cut = $bog_filword_grid_cut(16, stock);
-            $mol_assert_equal(cut.reduce((sum, len) => sum + len, 0), 16);
-            $mol_assert_equal(cut.filter(len => len === 3).length, 2);
-            $mol_assert_equal($bog_filword_grid_cut(7, stock), null);
+        'shape is fully covered and outside stays empty'() {
+            const cells = $bog_filword_shape('heart', 9);
+            const grid = $bog_filword_grid(words, 9, cells);
+            check(grid);
+            $mol_assert_equal(grid.letters.filter(Boolean).length, cells.length);
         },
-        'every word reads along a snake of neighbours'() {
-            const grid = $bog_filword_grid(words, 8);
-            const covered = grid.placed.flatMap(item => item.cells);
-            $mol_assert_equal(new Set(covered).size, 64);
-            $mol_assert_equal(covered.length, 64);
-            $mol_assert_equal(new Set(grid.placed.map(item => item.word)).size, grid.placed.length);
-            for (const { word, cells } of grid.placed) {
-                $mol_assert_equal(cells.map(cell => grid.letters[cell]).join(''), word);
-                for (let index = 1; index < cells.length; ++index) {
-                    $mol_assert_ok($bog_filword_grid_near(cells[index - 1], 8).includes(cells[index]));
-                }
-            }
+        'parts counts connected areas'() {
+            $mol_assert_equal($bog_filword_grid_parts(new Set([0, 1, 3]), 2).join(), '3');
+            $mol_assert_equal($bog_filword_grid_parts(new Set([0, 3]), 2).join(), '1,1');
         },
         'too few words fail loudly'() {
             $mol_assert_fail(() => $bog_filword_grid(['КЕК', 'ЛОЛ'], 4), 'Слов не хватает на такую сетку');
@@ -11537,36 +14832,53 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    const anime = ['кавай', 'вайфу', 'отаку', 'аниме', 'манга', 'цундере', 'яндере', 'сёнэн', 'чиби', 'тян', 'кун', 'моэ'];
-    const slang = [
-        'кринж', 'рофл', 'вайб', 'имба', 'хайп', 'чилл', 'жиза', 'краш', 'флекс', 'скуф',
-        'абоба', 'бро', 'ауф', 'пикми', 'бугурт', 'падик', 'тусня', 'прикол', 'токсить', 'кек',
-        'лол', 'хай', 'чел', 'изи', 'нуб', 'бан', 'лайк', 'зашквар', 'агрить', 'бомбить',
-    ];
     function make($) {
+        $.$mol_state_arg.dict({});
         $bog_filword_words_mock($, {
-            'Жаргон анимешников/ru': anime,
-            'Молодёжные выражения/ru': slang,
+            '/api/animes?order=popularity&limit=50': [{ id: 20, russian: 'Наруто', name: 'Naruto' }],
+            '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null },
+            '/api/animes/20/roles': [
+                { roles: ['Main'], character: { russian: 'Наруто Узумаки' } },
+                { roles: ['Main'], character: { russian: 'Саске Учиха' } },
+                { roles: ['Supporting'], character: { russian: 'Какаши Хатакэ' } },
+            ],
         });
         return $$.$bog_filword_app.make({ $ });
     }
     $mol_test({
-        'grid has size × size letters and every listed word'($) {
+        'square grid of chosen side is full of listed words'($) {
             const app = make($);
-            app.size_option('8');
-            $mol_assert_equal(app.rows().length, 8);
-            $mol_assert_equal(app.cells(0).length, 8);
+            app.size(7);
+            $mol_assert_equal(app.rows().length, 7);
+            $mol_assert_equal(app.cells(0).length, 7);
             const letters = app.rows().flatMap((_, row) => app.cells(row).map((_, col) => app.letter([row, col])));
-            $mol_assert_equal(letters.filter(Boolean).length, 64);
+            $mol_assert_equal(letters.filter(Boolean).length, 49);
+            $mol_assert_equal(app.words().join('').length, 49);
             $mol_assert_equal(app.word_list().length, app.words().length);
-            $mol_assert_equal(app.words().join('').length, 64);
         },
-        'anime topic uses only anime words'($) {
+        'side is clamped'($) {
             const app = make($);
-            app.topic('anime');
-            app.size_option('6');
-            const allowed = new Set(anime.map(word => word.toUpperCase()));
-            $mol_assert_ok(app.words().every(word => allowed.has(word)));
+            app.size(100);
+            $mol_assert_equal(app.side_count(), 20);
+            app.size(NaN);
+            $mol_assert_equal(app.side_count(), 10);
+        },
+        'circle leaves corners void'($) {
+            const app = make($);
+            app.shape('circle');
+            app.size(10);
+            $mol_assert_ok(app.cell_void([0, 0]));
+            $mol_assert_not(app.cell_void([5, 5]));
+            $mol_assert_equal(app.words().join('').length, $bog_filword_shape('circle', 10).length);
+        },
+        'fandom select shows only for fandom topic and puts heroes first'($) {
+            const app = make($);
+            $mol_assert_not(app.controls().includes(app.Fandom()));
+            app.topic('fandom');
+            app.size(5);
+            $mol_assert_ok(app.controls().includes(app.Fandom()));
+            $mol_assert_like(app.fandom_dictionary(), { 20: 'Наруто' });
+            $mol_assert_equal(app.pool().slice(0, 6).sort().join(), 'КАКАШИ,НАРУТО,САСКЕ,УЗУМАКИ,УЧИХА,ХАТАКЭ');
         },
         'shuffle builds another field'($) {
             const app = make($);
@@ -11574,11 +14886,25 @@ var $;
             app.shuffle();
             $mol_assert_unique(app.field(), before);
         },
-        'answers paint cells'($) {
+        'settings live in url'($) {
             const app = make($);
-            $mol_assert_equal(app.cell_answer([0, 0]), false);
+            app.topic('anime');
+            app.shape('star');
+            app.size(12);
+            $mol_assert_equal($.$mol_state_arg.value('topic'), 'anime');
+            $mol_assert_equal($.$mol_state_arg.value('shape'), 'star');
+            $mol_assert_equal($.$mol_state_arg.value('size'), '12');
+            $.$mol_state_arg.value('shape', 'blob');
+            $mol_assert_equal(app.shape_cells().length, 144);
+            $.$mol_state_arg.dict({});
+        },
+        'answers paint only letters'($) {
+            const app = make($);
+            app.shape('circle');
+            $mol_assert_not(app.cell_answer([5, 5]));
             app.answers(true);
-            $mol_assert_equal(app.cell_answer([0, 0]), true);
+            $mol_assert_ok(app.cell_answer([5, 5]));
+            $mol_assert_not(app.cell_answer([0, 0]));
         },
     });
 })($ || ($ = {}));

@@ -1,11 +1,19 @@
 {
 	"$bog_filword_app_Answers_title": "Ответы",
+	"$bog_filword_app_Fandom_filter_hint": "Найти аниме..",
+	"$bog_filword_app_Fandom_wiki_title": "Fandom",
 	"$bog_filword_app_Print_title": "Печать",
 	"$bog_filword_app_Shiki_title": "Шикимори",
 	"$bog_filword_app_Shuffle_title": "Ещё",
 	"$bog_filword_app_Topic_options_anime": "Аниме",
+	"$bog_filword_app_Topic_options_fandom": "Фандом",
 	"$bog_filword_app_Topic_options_mix": "Микс",
 	"$bog_filword_app_Topic_options_slang": "Сленг",
-	"$bog_filword_app_Wiki_title": "Викисловарь",
-	"$bog_filword_app_title": "Филворд"
+	"$bog_filword_app_size_title": "Сторона",
+	"$bog_filword_app_title": "Филворд",
+	"$mol_search_Clear_hint": "Clear",
+	"$mol_search_hint": "Search...",
+	"$mol_select_filter_hint": "Filter..",
+	"$mol_select_hint": "Pick..",
+	"$mol_select_no_options_message": "No options"
 }

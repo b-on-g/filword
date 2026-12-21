@@ -788,9 +788,6 @@ var $;
 
 ;
 "use strict";
-
-;
-"use strict";
 var $;
 (function ($_1) {
     $mol_test_mocks.push($ => {
@@ -1275,24 +1272,6 @@ var $;
             $.$mol_wait_timeout_async = async function $mol_wait_timeout_async_mock(timeout) { };
         });
     })($$ = $_1.$$ || ($_1.$$ = {}));
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
-    function $mol_wait_timeout_async(timeout) {
-        const promise = new $mol_promise();
-        const task = new this.$mol_after_timeout(timeout, () => promise.done());
-        return Object.assign(promise, {
-            destructor: () => task.destructor()
-        });
-    }
-    $.$mol_wait_timeout_async = $mol_wait_timeout_async;
-    function $mol_wait_timeout(timeout) {
-        return this.$mol_wire_sync(this).$mol_wait_timeout_async(timeout);
-    }
-    $.$mol_wait_timeout = $mol_wait_timeout;
 })($ || ($ = {}));
 
 ;
@@ -1985,48 +1964,10 @@ var $;
 ;
 "use strict";
 var $;
-(function ($) {
-    $mol_test({
-        'auto name'() {
-            class Invalid extends $mol_error_mix {
-            }
-            const mix = new Invalid('foo');
-            $mol_assert_equal(mix.name, 'Invalid_Error');
-        },
-        'simpe mix'() {
-            const mix = new $mol_error_mix('foo', {}, new Error('bar'), new Error('lol'));
-            $mol_assert_equal(mix.message, 'foo');
-            $mol_assert_equal(mix.errors.map(e => e.message), ['bar', 'lol']);
-        },
-        'provide additional info'() {
-            class Invalid extends $mol_error_mix {
-            }
-            const mix = new $mol_error_mix('Wrong password', {}, new Invalid('Too short', { value: 'p@ssw0rd', hint: '> 8 letters' }), new Invalid('Too simple', { value: 'p@ssw0rd', hint: 'need capital letter' }));
-            const hints = [];
-            if (mix instanceof $mol_error_mix) {
-                for (const er of mix.errors) {
-                    if (er instanceof Invalid) {
-                        hints.push(er.cause?.hint ?? '');
-                    }
-                }
-            }
-            $mol_assert_equal(hints, ['> 8 letters', 'need capital letter']);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
 (function ($_1) {
-    var $$;
-    (function ($$) {
-        $mol_test({
-            async "Get and parse"($) {
-                $mol_assert_equal(await $mol_wire_async($mol_fetch).text('data:text/plain,foo'), 'foo');
-            },
-        });
-    })($$ = $_1.$$ || ($_1.$$ = {}));
+    $mol_test_mocks.push($ => {
+        $.$mol_after_frame = $mol_after_mock_commmon;
+    });
 })($ || ($ = {}));
 
 ;
@@ -2094,15 +2035,6 @@ var $;
             $mol_assert_equal($mol_key(/./), '/./');
             $mol_assert_equal($mol_key(/\./gimsu), '/\\./gimsu');
         },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($_1) {
-    $mol_test_mocks.push($ => {
-        $.$mol_after_frame = $mol_after_mock_commmon;
     });
 })($ || ($ = {}));
 
@@ -2211,18 +2143,119 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    function $bog_filword_words_mock($, pages, shiki = {}) {
+    $mol_test_mocks.push(context => {
+        class $mol_state_arg_mock extends $mol_state_arg {
+            static $ = context;
+            static href(next) { return next || ''; }
+            static go(next) {
+                this.href(this.link(next));
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_state_arg_mock, "href", null);
+        __decorate([
+            $mol_action
+        ], $mol_state_arg_mock, "go", null);
+        context.$mol_state_arg = $mol_state_arg_mock;
+    });
+    $mol_test({
+        'args as dictionary'($) {
+            $.$mol_state_arg.href('#!foo=bar/xxx');
+            $mol_assert_equal($.$mol_state_arg.dict(), { foo: 'bar', xxx: '' });
+            $.$mol_state_arg.dict({ foo: null, yyy: '', lol: '123' });
+            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!yyy/lol=123');
+        },
+        'one value from args'($) {
+            $.$mol_state_arg.href('#!foo=bar/xxx');
+            $mol_assert_equal($.$mol_state_arg.value('foo'), 'bar');
+            $mol_assert_equal($.$mol_state_arg.value('xxx'), '');
+            $.$mol_state_arg.value('foo', 'lol');
+            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!foo=lol/xxx');
+            $.$mol_state_arg.value('foo', '');
+            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!foo/xxx');
+            $.$mol_state_arg.value('foo', null);
+            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!xxx');
+        },
+        'nested args'($) {
+            const base = new $.$mol_state_arg('nested.');
+            class Nested extends $mol_state_arg {
+                constructor(prefix) {
+                    super(base.prefix + prefix);
+                }
+                static value = (key, next) => base.value(key, next);
+            }
+            $.$mol_state_arg.href('#!foo=bar/nested.xxx=123');
+            $mol_assert_equal(Nested.value('foo'), null);
+            $mol_assert_equal(Nested.value('xxx'), '123');
+            Nested.value('foo', 'lol');
+            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!foo=bar/nested.xxx=123/nested.foo=lol');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'auto name'() {
+            class Invalid extends $mol_error_mix {
+            }
+            const mix = new Invalid('foo');
+            $mol_assert_equal(mix.name, 'Invalid_Error');
+        },
+        'simpe mix'() {
+            const mix = new $mol_error_mix('foo', {}, new Error('bar'), new Error('lol'));
+            $mol_assert_equal(mix.message, 'foo');
+            $mol_assert_equal(mix.errors.map(e => e.message), ['bar', 'lol']);
+        },
+        'provide additional info'() {
+            class Invalid extends $mol_error_mix {
+            }
+            const mix = new $mol_error_mix('Wrong password', {}, new Invalid('Too short', { value: 'p@ssw0rd', hint: '> 8 letters' }), new Invalid('Too simple', { value: 'p@ssw0rd', hint: 'need capital letter' }));
+            const hints = [];
+            if (mix instanceof $mol_error_mix) {
+                for (const er of mix.errors) {
+                    if (er instanceof Invalid) {
+                        hints.push(er.cause?.hint ?? '');
+                    }
+                }
+            }
+            $mol_assert_equal(hints, ['> 8 letters', 'need capital letter']);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    var $$;
+    (function ($$) {
+        $mol_test({
+            async "Get and parse"($) {
+                $mol_assert_equal(await $mol_wire_async($mol_fetch).text('data:text/plain,foo'), 'foo');
+            },
+        });
+    })($$ = $_1.$$ || ($_1.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($_1) {
+    function $bog_filword_words_mock($, answers) {
         $.$mol_fetch = class extends $.$mol_fetch {
             static json(input) {
                 const uri = new URL(String(input));
-                if (uri.hostname === 'shikimori.io') {
-                    const answer = shiki[uri.pathname + uri.search];
-                    if (answer === undefined)
-                        return $mol_fail(new Error('Shikimori is down'));
-                    return answer;
-                }
-                const category = uri.searchParams.get('cmtitle').replace('Категория:', '');
-                return { query: { categorymembers: (pages[category] ?? []).map(title => ({ title })) } };
+                const key = uri.hostname.endsWith('fandom.com')
+                    ? uri.hostname.split('.')[0] + ':' + uri.searchParams.get('cmtitle')
+                    : uri.pathname + uri.search;
+                const answer = answers[key];
+                if (answer === undefined)
+                    return $mol_fail(new Error('offline: ' + key));
+                return answer;
             }
         };
         $.$bog_filword_words = class extends $bog_filword_words {
@@ -2231,38 +2264,66 @@ var $;
     }
     $_1.$bog_filword_words_mock = $bog_filword_words_mock;
     $mol_test({
-        'slang keeps single words without rude ones'($) {
-            $bog_filword_words_mock($, {
-                'Молодёжные выражения/ru': ['кринж', 'жиза', 'а банана не хочешь?', 'ауф', 'бомбить', 'шняга', 'жопис', 'ок', 'выпендриваться'],
-                'Грубые выражения/ru': ['шняга'],
-            });
-            $mol_assert_equal($.$bog_filword_words.list('slang').join(','), 'КРИНЖ,ЖИЗА,АУФ,БОМБИТЬ');
+        'dictionaries are upper case single words'($) {
+            $bog_filword_words_mock($, {});
+            for (const word of [...$.$bog_filword_words.slang(), ...$.$bog_filword_words.anime()]) {
+                $mol_assert_ok(/^[А-ЯЁ]{3,12}$/.test(word));
+            }
+            $mol_assert_ok($.$bog_filword_words.slang().includes('КРИНЖ'));
+            $mol_assert_ok($.$bog_filword_words.anime().includes('НАРУТО'));
         },
-        'anime merges wiki jargon without duplicates and survives shikimori outage'($) {
-            $bog_filword_words_mock($, {
-                'Жаргон анимешников/ru': ['кавай', 'вайфу', 'отаку'],
-                'Аниме/ru': ['отаку', 'сёнэн', 'обычный японский школьник'],
-            });
-            $mol_assert_equal($.$bog_filword_words.list('anime').join(','), 'КАВАЙ,ВАЙФУ,ОТАКУ,СЁНЭН');
+        'rude words never pass'($) {
+            $mol_assert_equal($bog_filword_words.clean(['кринж', 'жопис', 'сексануть', 'а банана не хочешь?', 'ок']).join(), 'КРИНЖ');
         },
-        'anime takes one word titles and main heroes from shikimori'($) {
+        'fandom takes heroes main first and wiki terms'($) {
             $bog_filword_words_mock($, {
-                'Жаргон анимешников/ru': ['кавай'],
-            }, {
-                '/api/animes?order=popularity&limit=10': [
-                    { id: 1, russian: 'Атака титанов' },
-                    { id: 2, russian: 'Торадора!' },
-                ],
-                '/api/animes/1/roles': [
-                    { roles: ['Main'], character: { russian: 'Эрен Йегер' } },
-                    { roles: ['Supporting'], character: { russian: 'Ханджи Зоэ' } },
+                '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: 'naruto' },
+                '/api/animes/20/roles': [
+                    { roles: ['Supporting'], character: { russian: 'Майто Гай' } },
+                    { roles: ['Supporting'], character: { russian: 'Старейшина клана Хьюга' } },
+                    { roles: ['Main'], character: { russian: 'Наруто Узумаки' } },
                     { roles: ['Main'], character: null },
                 ],
-                '/api/animes/2/roles': [
-                    { roles: ['Main'], character: { russian: 'Тайга Айсака' } },
-                ],
+                'naruto:Категория:Дзюцу': { query: { categorymembers: [{ title: 'Расенган' }, { title: 'Техника Теневого Клонирования' }] } },
             });
-            $mol_assert_equal($.$bog_filword_words.list('anime').join(','), 'КАВАЙ,ТОРАДОРА,ЭРЕН,ЙЕГЕР,ТАЙГА,АЙСАКА');
+            $mol_assert_equal($.$bog_filword_words.fandom('20').join(), 'НАРУТО,УЗУМАКИ,МАЙТО,ГАЙ,РАСЕНГАН');
+        },
+        'fandom survives wiki outage'($) {
+            $bog_filword_words_mock($, {
+                '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: 'naruto' },
+                '/api/animes/20/roles': [{ roles: ['Main'], character: { russian: 'Саске Учиха' } }],
+            });
+            $mol_assert_equal($.$bog_filword_words.fandom('20').join(), 'САСКЕ,УЧИХА');
+        },
+        'fandoms list maps ids to russian titles'($) {
+            $bog_filword_words_mock($, {
+                '/api/animes?order=popularity&limit=50': [{ id: 20, russian: 'Наруто', name: 'Naruto' }, { id: 1, russian: '', name: 'Bebop' }],
+            });
+            $mol_assert_like($.$bog_filword_words.fandoms(''), { 20: 'Наруто', 1: 'Bebop' });
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'square takes every cell'() {
+            $mol_assert_equal($bog_filword_shape('square', 5).length, 25);
+        },
+        'every shape is one connected area inside the grid'() {
+            for (const name of Object.keys($bog_filword_shape_all)) {
+                const cells = $bog_filword_shape(name, 12);
+                $mol_assert_ok(cells.length > 30);
+                $mol_assert_ok(cells.every(cell => cell >= 0 && cell < 144));
+                $mol_assert_equal($bog_filword_grid_parts(new Set(cells), 12).length, 1);
+            }
+        },
+        'circle leaves corners empty'() {
+            const cells = $bog_filword_shape('circle', 10);
+            $mol_assert_not(cells.includes(0));
+            $mol_assert_ok(cells.includes(55));
         },
     });
 })($ || ($ = {}));
@@ -2840,61 +2901,6 @@ var $;
 ;
 "use strict";
 var $;
-(function ($_1) {
-    $mol_test_mocks.push(context => {
-        class $mol_state_arg_mock extends $mol_state_arg {
-            static $ = context;
-            static href(next) { return next || ''; }
-            static go(next) {
-                this.href(this.link(next));
-            }
-        }
-        __decorate([
-            $mol_mem
-        ], $mol_state_arg_mock, "href", null);
-        __decorate([
-            $mol_action
-        ], $mol_state_arg_mock, "go", null);
-        context.$mol_state_arg = $mol_state_arg_mock;
-    });
-    $mol_test({
-        'args as dictionary'($) {
-            $.$mol_state_arg.href('#!foo=bar/xxx');
-            $mol_assert_equal($.$mol_state_arg.dict(), { foo: 'bar', xxx: '' });
-            $.$mol_state_arg.dict({ foo: null, yyy: '', lol: '123' });
-            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!yyy/lol=123');
-        },
-        'one value from args'($) {
-            $.$mol_state_arg.href('#!foo=bar/xxx');
-            $mol_assert_equal($.$mol_state_arg.value('foo'), 'bar');
-            $mol_assert_equal($.$mol_state_arg.value('xxx'), '');
-            $.$mol_state_arg.value('foo', 'lol');
-            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!foo=lol/xxx');
-            $.$mol_state_arg.value('foo', '');
-            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!foo/xxx');
-            $.$mol_state_arg.value('foo', null);
-            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!xxx');
-        },
-        'nested args'($) {
-            const base = new $.$mol_state_arg('nested.');
-            class Nested extends $mol_state_arg {
-                constructor(prefix) {
-                    super(base.prefix + prefix);
-                }
-                static value = (key, next) => base.value(key, next);
-            }
-            $.$mol_state_arg.href('#!foo=bar/nested.xxx=123');
-            $mol_assert_equal(Nested.value('foo'), null);
-            $mol_assert_equal(Nested.value('xxx'), '123');
-            Nested.value('foo', 'lol');
-            $mol_assert_equal($.$mol_state_arg.href().replace(/.*#/, '#'), '#!foo=bar/nested.xxx=123/nested.foo=lol');
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
 (function ($) {
     $mol_test({
         async 'storage level'() {
@@ -2988,25 +2994,6 @@ var $;
 "use strict";
 var $;
 (function ($) {
-    $mol_test({
-        'null by default'() {
-            const key = String(Math.random());
-            $mol_assert_equal($mol_state_session.value(key), null);
-        },
-        'storing'() {
-            const key = String(Math.random());
-            $mol_state_session.value(key, '$mol_state_session_test');
-            $mol_assert_equal($mol_state_session.value(key), '$mol_state_session_test');
-            $mol_state_session.value(key, null);
-            $mol_assert_equal($mol_state_session.value(key), null);
-        },
-    });
-})($ || ($ = {}));
-
-;
-"use strict";
-var $;
-(function ($) {
     class TestClass extends Uint8Array {
     }
     $mol_test({
@@ -3088,6 +3075,363 @@ var $;
 
 ;
 "use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'null by default'() {
+            const key = String(Math.random());
+            $mol_assert_equal($mol_state_session.value(key), null);
+        },
+        'storing'() {
+            const key = String(Math.random());
+            $mol_state_session.value(key, '$mol_state_session_test');
+            $mol_assert_equal($mol_state_session.value(key), '$mol_state_session_test');
+            $mol_state_session.value(key, null);
+            $mol_assert_equal($mol_state_session.value(key), null);
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+
+;
+"use strict";
+
+;
+"use strict";
+var $;
+(function ($) {
+    $mol_test({
+        'escape'() {
+            const specials = $mol_regexp.from('.*+?^${}()|[]\\');
+            $mol_assert_equal(specials.source, '\\.\\*\\+\\?\\^\\$\\{\\}\\(\\)\\|\\[\\]\\\\');
+        },
+        'char code'() {
+            const space = $mol_regexp.from(32);
+            $mol_assert_like(' '.match(space), [' ']);
+        },
+        'repeat fixed'() {
+            const { repeat, decimal_only: digit } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            $mol_assert_like('#2020#'.match(year), ['2020']);
+        },
+        'greedy repeat'() {
+            const { repeat, repeat_greedy, latin_only: letter } = $mol_regexp;
+            $mol_assert_like('abc'.match(repeat(letter, 1, 2)), ['a', 'b', 'c']);
+            $mol_assert_like('abc'.match(repeat_greedy(letter, 1, 2)), ['ab', 'c']);
+        },
+        'repeat range'() {
+            const { repeat_greedy, decimal_only: digit } = $mol_regexp;
+            const year = repeat_greedy(digit, 2, 4);
+            $mol_assert_like('#2#'.match(year), null);
+            $mol_assert_like('#20#'.match(year), ['20']);
+            $mol_assert_like('#2020#'.match(year), ['2020']);
+            $mol_assert_like('#20201#'.match(year), ['2020']);
+        },
+        'repeat from'() {
+            const { repeat_greedy, latin_only: letter } = $mol_regexp;
+            const name = repeat_greedy(letter, 2);
+            $mol_assert_like('##'.match(name), null);
+            $mol_assert_like('#a#'.match(name), null);
+            $mol_assert_like('#ab#'.match(name), ['ab']);
+            $mol_assert_like('#abc#'.match(name), ['abc']);
+        },
+        'from string'() {
+            const regexp = $mol_regexp.from('[\\d]');
+            $mol_assert_equal(regexp.source, '\\[\\\\d\\]');
+            $mol_assert_equal(regexp.flags, 'gsu');
+        },
+        'from regexp'() {
+            const regexp = $mol_regexp.from(/[\d]/i);
+            $mol_assert_equal(regexp.source, '[\\d]');
+            $mol_assert_equal(regexp.flags, 'i');
+        },
+        'split'() {
+            const regexp = $mol_regexp.from(';');
+            $mol_assert_like('aaa;bbb;ccc'.split(regexp), ['aaa', ';', 'bbb', ';', 'ccc']);
+            $mol_assert_like('aaa;;ccc'.split(regexp), ['aaa', ';', '', ';', 'ccc']);
+            $mol_assert_like('aaa'.split(regexp), ['aaa']);
+            $mol_assert_like(''.split(regexp), ['']);
+        },
+        'test for matching'() {
+            const regexp = $mol_regexp.from('foo');
+            $mol_assert_like(regexp.test(''), false);
+            $mol_assert_like(regexp.test('fo'), false);
+            $mol_assert_like(regexp.test('foo'), true);
+            $mol_assert_like(regexp.test('foobar'), true);
+            $mol_assert_like(regexp.test('barfoo'), true);
+        },
+        'case ignoring'() {
+            const xxx = $mol_regexp.from('x', { ignoreCase: true });
+            $mol_assert_like(xxx.flags, 'gisu');
+            $mol_assert_like(xxx.exec('xx')[0], 'x');
+            $mol_assert_like(xxx.exec('XX')[0], 'X');
+        },
+        'multiline mode'() {
+            const { end, from } = $mol_regexp;
+            const xxx = from(['x', end], { multiline: true });
+            $mol_assert_like(xxx.exec('x\ny')[0], 'x');
+            $mol_assert_like(xxx.flags, 'gmsu');
+        },
+        'flags override'() {
+            const triplet = $mol_regexp.from($mol_regexp.from(/.../, { ignoreCase: true }), { multiline: true });
+            $mol_assert_like(triplet.toString(), '/.../gmsu');
+        },
+        'sequence'() {
+            const { begin, end, decimal_only: digit, repeat, from } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            const dash = '-';
+            const month = repeat(digit, 2, 2);
+            const day = repeat(digit, 2, 2);
+            const date = from([begin, year, dash, month, dash, day, end]);
+            $mol_assert_like(date.exec('2020-01-02')[0], '2020-01-02');
+        },
+        'optional'() {
+            const name = $mol_regexp.from(['A', ['4']]);
+            $mol_assert_equal('AB'.match(name)[0], 'A');
+            $mol_assert_equal('A4'.match(name)[0], 'A4');
+        },
+        'anon variants'() {
+            const name = $mol_regexp.from(['A', $mol_regexp.vary(['4', '5'])]);
+            $mol_assert_equal('AB'.match(name), null);
+            $mol_assert_equal('A4'.match(name)[0], 'A4');
+            $mol_assert_equal('A5'.match(name)[0], 'A5');
+        },
+        'only groups'() {
+            const regexp = $mol_regexp.from({ dog: '@' });
+            $mol_assert_like([...'#'.matchAll(regexp)][0].groups, undefined);
+            $mol_assert_like([...'@'.matchAll(regexp)][0].groups, { dog: '@' });
+        },
+        'catch skipped'() {
+            const regexp = $mol_regexp.from(/(@)(\d?)/g);
+            $mol_assert_like([...'[[@]]'.matchAll(regexp)].map(f => [...f]), [
+                ['[['],
+                ['@', '@', ''],
+                [']]'],
+            ]);
+        },
+        'enum variants'() {
+            let Sex;
+            (function (Sex) {
+                Sex["male"] = "male";
+                Sex["female"] = "female";
+            })(Sex || (Sex = {}));
+            const sexism = $mol_regexp.from(Sex);
+            $mol_assert_like([...''.matchAll(sexism)].length, 0);
+            $mol_assert_like([...'trans'.matchAll(sexism)][0].groups, undefined);
+            $mol_assert_like([...'male'.matchAll(sexism)][0].groups, { male: 'male', female: '' });
+            $mol_assert_like([...'female'.matchAll(sexism)][0].groups, { male: '', female: 'female' });
+        },
+        'recursive only groups'() {
+            let Sex;
+            (function (Sex) {
+                Sex["male"] = "male";
+                Sex["female"] = "female";
+            })(Sex || (Sex = {}));
+            const sexism = $mol_regexp.from({ Sex });
+            $mol_assert_like([...''.matchAll(sexism)].length, 0);
+            $mol_assert_like([...'male'.matchAll(sexism)][0].groups, { Sex: 'male', male: 'male', female: '' });
+            $mol_assert_like([...'female'.matchAll(sexism)][0].groups, { Sex: 'female', male: '', female: 'female' });
+        },
+        'sequence with groups'() {
+            const { begin, end, decimal_only: digit, repeat, from } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            const dash = '-';
+            const month = repeat(digit, 2, 2);
+            const day = repeat(digit, 2, 2);
+            const regexp = from([begin, { year }, dash, { month }, dash, { day }, end]);
+            const found = [...'2020-01-02'.matchAll(regexp)];
+            $mol_assert_like(found[0].groups, {
+                year: '2020',
+                month: '01',
+                day: '02',
+            });
+        },
+        'sequence with groups of mixed type'() {
+            const prefix = '/';
+            const postfix = '/';
+            const regexp = $mol_regexp.from([{ prefix }, /(\w+)/, { postfix }, /([gumi]*)/]);
+            $mol_assert_like([...'/foo/mi'.matchAll(regexp)], [
+                Object.assign(["/foo/mi", "/", "foo", "/", "mi"], {
+                    groups: {
+                        prefix: '/',
+                        postfix: '/',
+                    },
+                    index: 0,
+                    input: "/",
+                }),
+            ]);
+        },
+        'recursive sequence with groups'() {
+            const { begin, end, decimal_only: digit, repeat, from } = $mol_regexp;
+            const year = repeat(digit, 4, 4);
+            const dash = '-';
+            const month = repeat(digit, 2, 2);
+            const day = repeat(digit, 2, 2);
+            const regexp = from([
+                begin, { date: [{ year }, dash, { month }] }, dash, { day }, end
+            ]);
+            const found = [...'2020-01-02'.matchAll(regexp)];
+            $mol_assert_like(found[0].groups, {
+                date: '2020-01',
+                year: '2020',
+                month: '01',
+                day: '02',
+            });
+        },
+        'parse multiple'() {
+            const { decimal_only: digit, from } = $mol_regexp;
+            const regexp = from({ digit });
+            $mol_assert_like([...'123'.matchAll(regexp)].map(f => f.groups), [
+                { digit: '1' },
+                { digit: '2' },
+                { digit: '3' },
+            ]);
+        },
+        'named variants'() {
+            const { begin, or, end, from } = $mol_regexp;
+            const sexism = from([
+                begin, 'sex = ', { sex: ['male', or, 'female'] }, end
+            ]);
+            $mol_assert_like([...'sex = male'.matchAll(sexism)][0].groups, { sex: 'male' });
+            $mol_assert_like([...'sex = female'.matchAll(sexism)][0].groups, { sex: 'female' });
+            $mol_assert_like([...'sex = malefemale'.matchAll(sexism)][0].groups, undefined);
+        },
+        'force after'() {
+            const { latin_only: letter, force_after, from } = $mol_regexp;
+            const regexp = from([letter, force_after('.')]);
+            $mol_assert_like('x.'.match(regexp), ['x']);
+            $mol_assert_like('x,'.match(regexp), null);
+        },
+        'forbid after'() {
+            const { latin_only: letter, forbid_after, from } = $mol_regexp;
+            const regexp = from([letter, forbid_after('.')]);
+            $mol_assert_like('x.'.match(regexp), null);
+            $mol_assert_like('x,'.match(regexp), ['x']);
+        },
+        'char except'() {
+            const { char_except, latin_only, tab } = $mol_regexp;
+            const name = char_except(latin_only, tab);
+            $mol_assert_like('a'.match(name), null);
+            $mol_assert_like('\t'.match(name), null);
+            $mol_assert_like('('.match(name), ['(']);
+        },
+        'unicode only'() {
+            const { unicode_only, from } = $mol_regexp;
+            const name = from([
+                unicode_only('Script', 'Cyrillic'),
+                unicode_only('Hex_Digit'),
+            ]);
+            $mol_assert_like('FF'.match(name), null);
+            $mol_assert_like('ФG'.match(name), null);
+            $mol_assert_like('ФF'.match(name), ['ФF']);
+        },
+        'generate by optional with inner group'() {
+            const { begin, end, from } = $mol_regexp;
+            const animals = from([begin, '#', ['^', { dog: '@' }], end]);
+            $mol_assert_equal(animals.generate({}), '#');
+            $mol_assert_equal(animals.generate({ dog: false }), '#');
+            $mol_assert_equal(animals.generate({ dog: true }), '#^@');
+            $mol_assert_fail(() => animals.generate({ dog: '$' }), 'Wrong param: dog=$');
+        },
+        'generate by optional with inner group with variants'() {
+            const { begin, end, from } = $mol_regexp;
+            const animals = from([begin, '#', ['^', { animal: { dog: '@', fox: '&' } }], end]);
+            $mol_assert_equal(animals.generate({}), '#');
+            $mol_assert_equal(animals.generate({ dog: true }), '#^@');
+            $mol_assert_equal(animals.generate({ fox: true }), '#^&');
+            $mol_assert_fail(() => animals.generate({ dog: '$' }), 'Wrong param: dog=$');
+        },
+        'complex example'() {
+            const { begin, end, char_only, char_range, latin_only, slash_back, repeat_greedy, from, } = $mol_regexp;
+            const atom_char = char_only(latin_only, "!#$%&'*+/=?^`{|}~-");
+            const atom = repeat_greedy(atom_char, 1);
+            const dot_atom = from([atom, repeat_greedy(['.', atom])]);
+            const name_letter = char_only(char_range(0x01, 0x08), 0x0b, 0x0c, char_range(0x0e, 0x1f), 0x21, char_range(0x23, 0x5b), char_range(0x5d, 0x7f));
+            const quoted_pair = from([
+                slash_back,
+                char_only(char_range(0x01, 0x09), 0x0b, 0x0c, char_range(0x0e, 0x7f))
+            ]);
+            const name = repeat_greedy({ name_letter, quoted_pair });
+            const quoted_name = from(['"', { name }, '"']);
+            const local_part = from({ dot_atom, quoted_name });
+            const domain = dot_atom;
+            const mail = from([begin, local_part, '@', { domain }, end]);
+            $mol_assert_equal('foo..bar@example.org'.match(mail), null);
+            $mol_assert_equal('foo..bar"@example.org'.match(mail), null);
+            $mol_assert_like([...'foo.bar@example.org'.matchAll(mail)][0].groups, {
+                dot_atom: "foo.bar",
+                quoted_name: "",
+                name: "",
+                name_letter: "",
+                quoted_pair: "",
+                domain: "example.org",
+            });
+            $mol_assert_like([...'"foo..bar"@example.org'.matchAll(mail)][0].groups, {
+                dot_atom: "",
+                quoted_name: '"foo..bar"',
+                name: "foo..bar",
+                name_letter: "r",
+                quoted_pair: "",
+                domain: "example.org",
+            });
+            $mol_assert_equal(mail.generate({ dot_atom: 'foo.bar', domain: 'example.org' }), 'foo.bar@example.org');
+            $mol_assert_equal(mail.generate({ name: 'foo..bar', domain: 'example.org' }), '"foo..bar"@example.org');
+            $mol_assert_fail(() => mail.generate({ dot_atom: 'foo..bar', domain: 'example.org' }), 'Wrong param: dot_atom=foo..bar');
+        },
+    });
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        $mol_test({
+            'Empty needle'() {
+                const app = new $mol_dimmer;
+                app.needle = () => '  ';
+                app.haystack = () => 'foo  bar';
+                $mol_assert_like(app.strings(), ['foo  bar']);
+            },
+            'Empty haystack'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo  bar';
+                app.haystack = () => '';
+                $mol_assert_like(app.strings(), ['']);
+            },
+            'Not found'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo';
+                app.haystack = () => ' bar ';
+                $mol_assert_like(app.strings(), [' bar ']);
+            },
+            'One found'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo';
+                app.haystack = () => ' barfoo ';
+                $mol_assert_like(app.strings(), [' bar', 'foo', ' ']);
+            },
+            'Multiple found'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo';
+                app.haystack = () => ' foobarfoo foo';
+                $mol_assert_like(app.strings(), [' ', 'foo', 'bar', 'foo', ' ', 'foo']);
+            },
+            'Fuzzy search'() {
+                const app = new $mol_dimmer;
+                app.needle = () => 'foo bar';
+                app.haystack = () => ' barfoo ';
+                $mol_assert_like(app.strings(), [' ', 'bar', '', 'foo', ' ']);
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
 /** @jsx $mol_jsx */
 /** @jsxFrag $mol_jsx_frag */
 var $;
@@ -3119,39 +3463,36 @@ var $;
 var $;
 (function ($) {
     const words = [
-        'КАВАЙ', 'ВАЙФУ', 'ОТАКУ', 'АНИМЕ', 'МАНГА', 'НЯ', 'ЦУНДЕРЕ', 'ЯНДЕРЕ', 'СЁНЭН', 'ЧИБИ',
+        'КАВАЙ', 'ВАЙФУ', 'ОТАКУ', 'АНИМЕ', 'МАНГА', 'ЦУНДЕРЕ', 'ЯНДЕРЕ', 'СЁНЭН', 'ЧИБИ', 'ТЯН',
         'КРИНЖ', 'РОФЛ', 'ВАЙБ', 'ИМБА', 'ХАЙП', 'ЧИЛЛ', 'ЖИЗА', 'КРАШ', 'ФЛЕКС', 'СКУФ',
         'АБОБА', 'БРО', 'АУФ', 'ПИКМИ', 'БУГУРТ', 'ПАДИК', 'ТУСНЯ', 'ПРИКОЛ', 'ТОКСИТЬ', 'ЖИЗНЬ',
-        'КЕК', 'ЛОЛ', 'ХАЙ', 'ЧЕЛ', 'ТЯН', 'КУН', 'ИЗИ', 'НУБ', 'БАН', 'ЛАЙК',
+        'КЕК', 'ЛОЛ', 'ХАЙ', 'ЧЕЛ', 'КУН', 'ИЗИ', 'НУБ', 'БАН', 'ЛАЙК', 'НАРУТО',
     ];
+    function check(grid) {
+        const covered = grid.placed.flatMap(item => item.cells);
+        $mol_assert_equal(covered.length, grid.cells.length);
+        $mol_assert_equal([...covered].sort((a, b) => a - b).join(), grid.cells.join());
+        $mol_assert_equal(new Set(grid.placed.map(item => item.word)).size, grid.placed.length);
+        for (const { word, cells } of grid.placed) {
+            $mol_assert_equal(cells.map(cell => grid.letters[cell]).join(''), word);
+            for (let index = 1; index < cells.length; ++index) {
+                $mol_assert_ok($bog_filword_grid_near(cells[index - 1], grid.size).includes(cells[index]));
+            }
+        }
+    }
     $mol_test({
-        'path visits every cell once through neighbours'() {
-            const size = 7;
-            const path = $bog_filword_grid_path(size);
-            $mol_assert_equal(new Set(path).size, size * size);
-            for (let index = 1; index < path.length; ++index) {
-                $mol_assert_ok($bog_filword_grid_near(path[index - 1], size).includes(path[index]));
-            }
+        'square is fully covered by snakes of words'() {
+            check($bog_filword_grid(words, 8));
         },
-        'cut sums up to total within stock'() {
-            const stock = new Map([[3, 2], [5, 4]]);
-            const cut = $bog_filword_grid_cut(16, stock);
-            $mol_assert_equal(cut.reduce((sum, len) => sum + len, 0), 16);
-            $mol_assert_equal(cut.filter(len => len === 3).length, 2);
-            $mol_assert_equal($bog_filword_grid_cut(7, stock), null);
+        'shape is fully covered and outside stays empty'() {
+            const cells = $bog_filword_shape('heart', 9);
+            const grid = $bog_filword_grid(words, 9, cells);
+            check(grid);
+            $mol_assert_equal(grid.letters.filter(Boolean).length, cells.length);
         },
-        'every word reads along a snake of neighbours'() {
-            const grid = $bog_filword_grid(words, 8);
-            const covered = grid.placed.flatMap(item => item.cells);
-            $mol_assert_equal(new Set(covered).size, 64);
-            $mol_assert_equal(covered.length, 64);
-            $mol_assert_equal(new Set(grid.placed.map(item => item.word)).size, grid.placed.length);
-            for (const { word, cells } of grid.placed) {
-                $mol_assert_equal(cells.map(cell => grid.letters[cell]).join(''), word);
-                for (let index = 1; index < cells.length; ++index) {
-                    $mol_assert_ok($bog_filword_grid_near(cells[index - 1], 8).includes(cells[index]));
-                }
-            }
+        'parts counts connected areas'() {
+            $mol_assert_equal($bog_filword_grid_parts(new Set([0, 1, 3]), 2).join(), '3');
+            $mol_assert_equal($bog_filword_grid_parts(new Set([0, 3]), 2).join(), '1,1');
         },
         'too few words fail loudly'() {
             $mol_assert_fail(() => $bog_filword_grid(['КЕК', 'ЛОЛ'], 4), 'Слов не хватает на такую сетку');
@@ -3163,36 +3504,53 @@ var $;
 "use strict";
 var $;
 (function ($_1) {
-    const anime = ['кавай', 'вайфу', 'отаку', 'аниме', 'манга', 'цундере', 'яндере', 'сёнэн', 'чиби', 'тян', 'кун', 'моэ'];
-    const slang = [
-        'кринж', 'рофл', 'вайб', 'имба', 'хайп', 'чилл', 'жиза', 'краш', 'флекс', 'скуф',
-        'абоба', 'бро', 'ауф', 'пикми', 'бугурт', 'падик', 'тусня', 'прикол', 'токсить', 'кек',
-        'лол', 'хай', 'чел', 'изи', 'нуб', 'бан', 'лайк', 'зашквар', 'агрить', 'бомбить',
-    ];
     function make($) {
+        $.$mol_state_arg.dict({});
         $bog_filword_words_mock($, {
-            'Жаргон анимешников/ru': anime,
-            'Молодёжные выражения/ru': slang,
+            '/api/animes?order=popularity&limit=50': [{ id: 20, russian: 'Наруто', name: 'Naruto' }],
+            '/api/animes/20': { russian: 'Наруто', name: 'Naruto', franchise: null },
+            '/api/animes/20/roles': [
+                { roles: ['Main'], character: { russian: 'Наруто Узумаки' } },
+                { roles: ['Main'], character: { russian: 'Саске Учиха' } },
+                { roles: ['Supporting'], character: { russian: 'Какаши Хатакэ' } },
+            ],
         });
         return $$.$bog_filword_app.make({ $ });
     }
     $mol_test({
-        'grid has size × size letters and every listed word'($) {
+        'square grid of chosen side is full of listed words'($) {
             const app = make($);
-            app.size_option('8');
-            $mol_assert_equal(app.rows().length, 8);
-            $mol_assert_equal(app.cells(0).length, 8);
+            app.size(7);
+            $mol_assert_equal(app.rows().length, 7);
+            $mol_assert_equal(app.cells(0).length, 7);
             const letters = app.rows().flatMap((_, row) => app.cells(row).map((_, col) => app.letter([row, col])));
-            $mol_assert_equal(letters.filter(Boolean).length, 64);
+            $mol_assert_equal(letters.filter(Boolean).length, 49);
+            $mol_assert_equal(app.words().join('').length, 49);
             $mol_assert_equal(app.word_list().length, app.words().length);
-            $mol_assert_equal(app.words().join('').length, 64);
         },
-        'anime topic uses only anime words'($) {
+        'side is clamped'($) {
             const app = make($);
-            app.topic('anime');
-            app.size_option('6');
-            const allowed = new Set(anime.map(word => word.toUpperCase()));
-            $mol_assert_ok(app.words().every(word => allowed.has(word)));
+            app.size(100);
+            $mol_assert_equal(app.side_count(), 20);
+            app.size(NaN);
+            $mol_assert_equal(app.side_count(), 10);
+        },
+        'circle leaves corners void'($) {
+            const app = make($);
+            app.shape('circle');
+            app.size(10);
+            $mol_assert_ok(app.cell_void([0, 0]));
+            $mol_assert_not(app.cell_void([5, 5]));
+            $mol_assert_equal(app.words().join('').length, $bog_filword_shape('circle', 10).length);
+        },
+        'fandom select shows only for fandom topic and puts heroes first'($) {
+            const app = make($);
+            $mol_assert_not(app.controls().includes(app.Fandom()));
+            app.topic('fandom');
+            app.size(5);
+            $mol_assert_ok(app.controls().includes(app.Fandom()));
+            $mol_assert_like(app.fandom_dictionary(), { 20: 'Наруто' });
+            $mol_assert_equal(app.pool().slice(0, 6).sort().join(), 'КАКАШИ,НАРУТО,САСКЕ,УЗУМАКИ,УЧИХА,ХАТАКЭ');
         },
         'shuffle builds another field'($) {
             const app = make($);
@@ -3200,11 +3558,25 @@ var $;
             app.shuffle();
             $mol_assert_unique(app.field(), before);
         },
-        'answers paint cells'($) {
+        'settings live in url'($) {
             const app = make($);
-            $mol_assert_equal(app.cell_answer([0, 0]), false);
+            app.topic('anime');
+            app.shape('star');
+            app.size(12);
+            $mol_assert_equal($.$mol_state_arg.value('topic'), 'anime');
+            $mol_assert_equal($.$mol_state_arg.value('shape'), 'star');
+            $mol_assert_equal($.$mol_state_arg.value('size'), '12');
+            $.$mol_state_arg.value('shape', 'blob');
+            $mol_assert_equal(app.shape_cells().length, 144);
+            $.$mol_state_arg.dict({});
+        },
+        'answers paint only letters'($) {
+            const app = make($);
+            app.shape('circle');
+            $mol_assert_not(app.cell_answer([5, 5]));
             app.answers(true);
-            $mol_assert_equal(app.cell_answer([0, 0]), true);
+            $mol_assert_ok(app.cell_answer([5, 5]));
+            $mol_assert_not(app.cell_answer([0, 0]));
         },
     });
 })($ || ($ = {}));

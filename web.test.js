@@ -3514,6 +3514,11 @@ var $;
                 { roles: ['Main'], character: { russian: 'Саске Учиха' } },
                 { roles: ['Supporting'], character: { russian: 'Какаши Хатакэ' } },
             ],
+            '/api/animes/269': { russian: 'Блич', name: 'Bleach', franchise: null },
+            '/api/animes/269/roles': [
+                { roles: ['Main'], character: { russian: 'Ичиго Куросаки' } },
+                { roles: ['Main'], character: { russian: 'Рукия Кучики' } },
+            ],
         });
         return $$.$bog_filword_app.make({ $ });
     }
@@ -3551,6 +3556,28 @@ var $;
             $mol_assert_ok(app.controls().includes(app.Fandom()));
             $mol_assert_like(app.fandom_dictionary(), { 20: 'Наруто' });
             $mol_assert_equal(app.pool().slice(0, 6).sort().join(), 'КАКАШИ,НАРУТО,САСКЕ,УЗУМАКИ,УЧИХА,ХАТАКЭ');
+        },
+        'several fandoms take turns and keep titles'($) {
+            const app = make($);
+            app.topic('fandom');
+            app.fandoms(['20', '269']);
+            $mol_assert_equal($.$mol_state_arg.value('fandoms'), '20,269');
+            $mol_assert_like(app.fandom_dictionary(), { 20: 'Наруто', 269: 'Блич' });
+            const naruto = new Set(['НАРУТО', 'УЗУМАКИ', 'САСКЕ', 'УЧИХА', 'КАКАШИ', 'ХАТАКЭ']);
+            const head = app.pool().slice(0, 8);
+            $mol_assert_equal(head.filter(word => naruto.has(word)).length, 4);
+            $mol_assert_equal(head.slice(0, 2).filter(word => naruto.has(word)).length, 1);
+            app.fandoms([]);
+            $mol_assert_equal(app.fandoms().length, 0);
+            $mol_assert_equal(app.pool().length, $.$bog_filword_words.anime().length);
+        },
+        'cat has ears'($) {
+            const app = make($);
+            app.shape('cat');
+            app.size(14);
+            $mol_assert_ok(app.cell_void([0, 7]));
+            $mol_assert_not(app.cell_void([1, 2]));
+            $mol_assert_not(app.cell_void([8, 7]));
         },
         'shuffle builds another field'($) {
             const app = make($);

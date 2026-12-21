@@ -3746,6 +3746,138 @@ declare namespace $ {
 
 declare namespace $ {
 
+	export class $mol_icon_plus extends $mol_icon {
+		path( ): string
+	}
+	
+}
+
+//# sourceMappingURL=plus.view.tree.d.ts.map
+declare namespace $ {
+
+	type __mol_select_list_1 = $mol_type_enforce<
+		Parameters< $mol_select_list['filter_pattern'] >[0]
+		,
+		Parameters< ReturnType< $mol_select_list['Pick'] >['filter_pattern'] >[0]
+	>
+	type $mol_select__event_select_mol_select_list_2 = $mol_type_enforce<
+		ReturnType< $mol_select_list['event_select'] >
+		,
+		ReturnType< $mol_select['event_select'] >
+	>
+	type $mol_select__align_hor_mol_select_list_3 = $mol_type_enforce<
+		ReturnType< $mol_select_list['align_hor'] >
+		,
+		ReturnType< $mol_select['align_hor'] >
+	>
+	type $mol_select__options_mol_select_list_4 = $mol_type_enforce<
+		ReturnType< $mol_select_list['options_pickable'] >
+		,
+		ReturnType< $mol_select['options'] >
+	>
+	type $mol_select__value_mol_select_list_5 = $mol_type_enforce<
+		ReturnType< $mol_select_list['pick'] >
+		,
+		ReturnType< $mol_select['value'] >
+	>
+	type $mol_select__option_label_mol_select_list_6 = $mol_type_enforce<
+		ReturnType< $mol_select_list['option_title'] >
+		,
+		ReturnType< $mol_select['option_label'] >
+	>
+	type $mol_select__trigger_enabled_mol_select_list_7 = $mol_type_enforce<
+		ReturnType< $mol_select_list['pick_enabled'] >
+		,
+		ReturnType< $mol_select['trigger_enabled'] >
+	>
+	type $mol_select__hint_mol_select_list_8 = $mol_type_enforce<
+		ReturnType< $mol_select_list['pick_hint'] >
+		,
+		ReturnType< $mol_select['hint'] >
+	>
+	type $mol_select__Trigger_icon_mol_select_list_9 = $mol_type_enforce<
+		ReturnType< $mol_select_list['Pick_icon'] >
+		,
+		ReturnType< $mol_select['Trigger_icon'] >
+	>
+	type $mol_button_minor__title_mol_select_list_10 = $mol_type_enforce<
+		ReturnType< $mol_select_list['badge_title'] >
+		,
+		ReturnType< $mol_button_minor['title'] >
+	>
+	type $mol_button_minor__click_mol_select_list_11 = $mol_type_enforce<
+		ReturnType< $mol_select_list['remove'] >
+		,
+		ReturnType< $mol_button_minor['click'] >
+	>
+	type $mol_button_minor__hint_mol_select_list_12 = $mol_type_enforce<
+		ReturnType< $mol_select_list['badge_hint'] >
+		,
+		ReturnType< $mol_button_minor['hint'] >
+	>
+	type $mol_button_minor__enabled_mol_select_list_13 = $mol_type_enforce<
+		ReturnType< $mol_select_list['drop_enabled'] >
+		,
+		ReturnType< $mol_button_minor['enabled'] >
+	>
+	type $mol_select_list_sub__14 = $mol_type_enforce<
+		ReturnType< $mol_select_list['badges_list'] >[number]
+		,
+		$mol_view
+	>
+	export class $mol_select_list extends $mol_view {
+		Badges( ): readonly($mol_view)[]
+		badge_title( id: any): string
+		remove( id: any, next?: any ): any
+		badge_hint( ): string
+		enabled( ): boolean
+		drop_enabled( ): ReturnType< $mol_select_list['enabled'] >
+		event_select( id: any, next?: any ): any
+		align_hor( ): string
+		options( ): readonly(string)[]
+		options_pickable( ): ReturnType< $mol_select_list['options'] >
+		pick( next?: string ): string
+		option_title( id: any): string
+		pick_enabled( ): ReturnType< $mol_select_list['enabled'] >
+		pick_hint( ): string
+		filter_pattern( next?: ReturnType< ReturnType< $mol_select_list['Pick'] >['filter_pattern'] > ): ReturnType< ReturnType< $mol_select_list['Pick'] >['filter_pattern'] >
+		Pick_icon( ): $mol_icon_plus
+		Pick( ): $mol_select
+		value( next?: readonly(string)[] ): readonly(string)[]
+		dictionary( ): Record<string, any>
+		badges_list( ): ReturnType< $mol_select_list['Badges'] >
+		Badge( id: any): $mol_button_minor
+		sub( ): readonly($mol_view)[]
+	}
+	
+}
+
+//# sourceMappingURL=list.view.tree.d.ts.map
+declare namespace $.$$ {
+    /**
+     * Allow user to select value from various options and displays current value.
+     * @see https://mol.hyoo.ru/#!section=demos/demo=mol_select_demo_colors
+     */
+    class $mol_select_list extends $.$mol_select_list {
+        value(val?: readonly string[]): readonly string[];
+        pick(key?: string): string;
+        event_select(id: string, event?: MouseEvent): void;
+        options(): readonly string[];
+        options_pickable(): readonly string[];
+        option_title(key: string): string;
+        badge_title(key: string): string;
+        pick_enabled(): boolean;
+        Badges(): $mol_button_minor[];
+        title(): string;
+        remove(key: string): void;
+    }
+}
+
+declare namespace $.$$ {
+}
+
+declare namespace $ {
+
 	export class $mol_icon_menu extends $mol_icon {
 		path( ): string
 	}
@@ -4187,6 +4319,7 @@ declare namespace $ {
         cross: (x: number, y: number) => boolean;
         triangle: (x: number, y: number) => boolean;
         star: (x: number, y: number) => boolean;
+        cat: (x: number, y: number) => boolean;
     };
     type $bog_filword_shape_name = keyof typeof $bog_filword_shape_all;
     function $bog_filword_shape(name: $bog_filword_shape_name, size: number): number[];
@@ -4244,25 +4377,25 @@ declare namespace $ {
 		,
 		ReturnType< $mol_switch['options'] >
 	>
-	type $mol_select__value_bog_filword_app_10 = $mol_type_enforce<
-		ReturnType< $bog_filword_app['fandom'] >
+	type __bog_filword_app_10 = $mol_type_enforce<
+		Parameters< $bog_filword_app['fandom_query'] >[0]
 		,
-		ReturnType< $mol_select['value'] >
+		Parameters< ReturnType< $bog_filword_app['Fandom'] >['filter_pattern'] >[0]
 	>
-	type $mol_select__dictionary_bog_filword_app_11 = $mol_type_enforce<
+	type $mol_select_list__value_bog_filword_app_11 = $mol_type_enforce<
+		ReturnType< $bog_filword_app['fandoms'] >
+		,
+		ReturnType< $mol_select_list['value'] >
+	>
+	type $mol_select_list__dictionary_bog_filword_app_12 = $mol_type_enforce<
 		ReturnType< $bog_filword_app['fandom_dictionary'] >
 		,
-		ReturnType< $mol_select['dictionary'] >
+		ReturnType< $mol_select_list['dictionary'] >
 	>
-	type $mol_select__filter_pattern_bog_filword_app_12 = $mol_type_enforce<
-		ReturnType< $bog_filword_app['fandom_query'] >
-		,
-		ReturnType< $mol_select['filter_pattern'] >
-	>
-	type $mol_select__filter_hint_bog_filword_app_13 = $mol_type_enforce<
+	type $mol_select_list__pick_hint_bog_filword_app_13 = $mol_type_enforce<
 		string
 		,
-		ReturnType< $mol_select['filter_hint'] >
+		ReturnType< $mol_select_list['pick_hint'] >
 	>
 	type $mol_switch__value_bog_filword_app_14 = $mol_type_enforce<
 		ReturnType< $bog_filword_app['shape'] >
@@ -4278,6 +4411,7 @@ declare namespace $ {
 			'cross': string,
 			'triangle': string,
 			'star': string,
+			'cat': string,
 		}) 
 		,
 		ReturnType< $mol_switch['options'] >
@@ -4395,10 +4529,10 @@ declare namespace $ {
 		Print( ): $mol_button_major
 		topic( next?: string ): string
 		Topic( ): $mol_switch
-		fandom( next?: string ): string
+		fandoms( next?: readonly(string)[] ): readonly(string)[]
 		fandom_dictionary( ): Record<string, any>
-		fandom_query( next?: string ): string
-		Fandom( ): $mol_select
+		fandom_query( next?: ReturnType< ReturnType< $bog_filword_app['Fandom'] >['filter_pattern'] > ): ReturnType< ReturnType< $bog_filword_app['Fandom'] >['filter_pattern'] >
+		Fandom( ): $mol_select_list
 		shape( next?: string ): string
 		Shape( ): $mol_switch
 		size_title( ): string
@@ -4437,16 +4571,18 @@ declare namespace $ {
 //# sourceMappingURL=app.view.tree.d.ts.map
 declare namespace $.$$ {
     class $bog_filword_app extends $.$bog_filword_app {
+        weave(lists: readonly (readonly string[])[]): string[];
         theme_dark(): string;
         arg(key: string, next?: string): string | undefined;
         topic(next?: string): string;
-        fandom(next?: string): string;
+        fandoms(next?: readonly string[]): string[];
         shape(next?: string): string;
         size(next?: number): number;
         controls(): any[];
         fandom_dictionary(): {
-            [k: string]: string;
+            [x: string]: string;
         };
+        fandom_words(): string[];
         side_count(): number;
         side_style(): string;
         seed(next?: number): number;

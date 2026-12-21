@@ -1,6 +1,6 @@
 {
   "name": "bog_filword_app",
-  "version": "0.0.20261221171333",
+  "version": "0.0.20261221172530",
   "exports": {
     "node": {
       "import": "./node.mjs",
@@ -182,6 +182,7 @@
     "$mol_switch",
     "$mol_check_list",
     "$mol_state_session",
+    "$mol_select_list",
     "$mol_select",
     "$mol_pick",
     "$mol_pop",
@@ -206,6 +207,7 @@
     "$mol_icon_dots_vertical",
     "$mol_icon_dots",
     "$mol_match",
+    "$mol_icon_plus",
     "$mol_number",
     "$mol_icon_menu_down_outline",
     "$mol_icon_menu_down",

@@ -8830,6 +8830,213 @@ var $;
 })($ || ($ = {}));
 
 ;
+	($.$mol_icon_plus) = class $mol_icon_plus extends ($.$mol_icon) {
+		path(){
+			return "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z";
+		}
+	};
+
+
+;
+"use strict";
+
+
+;
+	($.$mol_select_list) = class $mol_select_list extends ($.$mol_view) {
+		Badges(){
+			return [];
+		}
+		badge_title(id){
+			return "badge";
+		}
+		remove(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		badge_hint(){
+			return (this.$.$mol_locale.text("$mol_select_list_badge_hint"));
+		}
+		enabled(){
+			return true;
+		}
+		drop_enabled(){
+			return (this.enabled());
+		}
+		event_select(id, next){
+			if(next !== undefined) return next;
+			return null;
+		}
+		align_hor(){
+			return "right";
+		}
+		options(){
+			return [];
+		}
+		options_pickable(){
+			return (this.options());
+		}
+		pick(next){
+			if(next !== undefined) return next;
+			return "";
+		}
+		option_title(id){
+			return "";
+		}
+		pick_enabled(){
+			return (this.enabled());
+		}
+		pick_hint(){
+			return (this.$.$mol_locale.text("$mol_select_list_pick_hint"));
+		}
+		filter_pattern(next){
+			return (this.Pick().filter_pattern(next));
+		}
+		Pick_icon(){
+			const obj = new this.$.$mol_icon_plus();
+			return obj;
+		}
+		Pick(){
+			const obj = new this.$.$mol_select();
+			(obj.event_select) = (id, next) => ((this.event_select(id, next)));
+			(obj.align_hor) = () => ((this.align_hor()));
+			(obj.options) = () => ((this.options_pickable()));
+			(obj.value) = (next) => ((this.pick(next)));
+			(obj.option_label) = (id) => ((this.option_title(id)));
+			(obj.trigger_enabled) = () => ((this.pick_enabled()));
+			(obj.hint) = () => ((this.pick_hint()));
+			(obj.Trigger_icon) = () => ((this.Pick_icon()));
+			return obj;
+		}
+		value(next){
+			if(next !== undefined) return next;
+			return [];
+		}
+		dictionary(){
+			return {};
+		}
+		badges_list(){
+			return (this.Badges());
+		}
+		Badge(id){
+			const obj = new this.$.$mol_button_minor();
+			(obj.title) = () => ((this.badge_title(id)));
+			(obj.click) = (next) => ((this.remove(id, next)));
+			(obj.hint) = () => ((this.badge_hint()));
+			(obj.enabled) = () => ((this.drop_enabled()));
+			return obj;
+		}
+		sub(){
+			return [(this.Pick()), ...(this.badges_list())];
+		}
+	};
+	($mol_mem_key(($.$mol_select_list.prototype), "remove"));
+	($mol_mem_key(($.$mol_select_list.prototype), "event_select"));
+	($mol_mem(($.$mol_select_list.prototype), "pick"));
+	($mol_mem(($.$mol_select_list.prototype), "Pick_icon"));
+	($mol_mem(($.$mol_select_list.prototype), "Pick"));
+	($mol_mem(($.$mol_select_list.prototype), "value"));
+	($mol_mem_key(($.$mol_select_list.prototype), "Badge"));
+
+
+;
+"use strict";
+
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        /**
+         * Allow user to select value from various options and displays current value.
+         * @see https://mol.hyoo.ru/#!section=demos/demo=mol_select_demo_colors
+         */
+        class $mol_select_list extends $.$mol_select_list {
+            value(val) {
+                return super.value(val);
+            }
+            pick(key) {
+                if (!key)
+                    return '';
+                this.value([...this.value(), key]);
+                return '';
+            }
+            event_select(id, event) {
+                event?.preventDefault();
+                this.pick(id);
+            }
+            options() {
+                return Object.keys(this.dictionary());
+            }
+            options_pickable() {
+                if (!this.enabled())
+                    return [];
+                const exists = new Set(this.value());
+                return this.options().filter(key => !exists.has(key));
+            }
+            option_title(key) {
+                const value = this.dictionary()[key];
+                return value == null ? key : value;
+            }
+            badge_title(key) {
+                return this.option_title(key);
+            }
+            pick_enabled() {
+                return this.options_pickable().length > 0;
+            }
+            Badges() {
+                return this.value()
+                    .map(id => this.Badge(id))
+                    .reverse();
+            }
+            title() {
+                return this.value().map(key => this.option_title(key)).join(' + ');
+            }
+            remove(key) {
+                this.value(this.value().filter(id => id !== key));
+            }
+        }
+        __decorate([
+            $mol_mem
+        ], $mol_select_list.prototype, "pick", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select_list.prototype, "options", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select_list.prototype, "options_pickable", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select_list.prototype, "pick_enabled", null);
+        __decorate([
+            $mol_mem
+        ], $mol_select_list.prototype, "title", null);
+        __decorate([
+            $mol_action
+        ], $mol_select_list.prototype, "remove", null);
+        $$.$mol_select_list = $mol_select_list;
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
+"use strict";
+var $;
+(function ($) {
+    var $$;
+    (function ($$) {
+        const { rem } = $mol_style_unit;
+        $mol_style_define($mol_select_list, {
+            flex: {
+                wrap: 'wrap',
+                shrink: 1,
+                grow: 1,
+            },
+        });
+    })($$ = $.$$ || ($.$$ = {}));
+})($ || ($ = {}));
+
+;
 	($.$mol_icon_menu) = class $mol_icon_menu extends ($.$mol_icon) {
 		path(){
 			return "M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";
@@ -9521,23 +9728,21 @@ var $;
 			});
 			return obj;
 		}
-		fandom(next){
+		fandoms(next){
 			if(next !== undefined) return next;
-			return "20";
+			return [];
 		}
 		fandom_dictionary(){
 			return {};
 		}
 		fandom_query(next){
-			if(next !== undefined) return next;
-			return "";
+			return (this.Fandom().filter_pattern(next));
 		}
 		Fandom(){
-			const obj = new this.$.$mol_select();
-			(obj.value) = (next) => ((this.fandom(next)));
+			const obj = new this.$.$mol_select_list();
+			(obj.value) = (next) => ((this.fandoms(next)));
 			(obj.dictionary) = () => ((this.fandom_dictionary()));
-			(obj.filter_pattern) = (next) => ((this.fandom_query(next)));
-			(obj.filter_hint) = () => ((this.$.$mol_locale.text("$bog_filword_app_Fandom_filter_hint")));
+			(obj.pick_hint) = () => ((this.$.$mol_locale.text("$bog_filword_app_Fandom_pick_hint")));
 			return obj;
 		}
 		shape(next){
@@ -9554,7 +9759,8 @@ var $;
 				"diamond": "◆", 
 				"cross": "✚", 
 				"triangle": "▲", 
-				"star": "★"
+				"star": "★", 
+				"cat": "🐱"
 			});
 			return obj;
 		}
@@ -9700,8 +9906,7 @@ var $;
 	($mol_mem(($.$bog_filword_app.prototype), "Print"));
 	($mol_mem(($.$bog_filword_app.prototype), "topic"));
 	($mol_mem(($.$bog_filword_app.prototype), "Topic"));
-	($mol_mem(($.$bog_filword_app.prototype), "fandom"));
-	($mol_mem(($.$bog_filword_app.prototype), "fandom_query"));
+	($mol_mem(($.$bog_filword_app.prototype), "fandoms"));
 	($mol_mem(($.$bog_filword_app.prototype), "Fandom"));
 	($mol_mem(($.$bog_filword_app.prototype), "shape"));
 	($mol_mem(($.$bog_filword_app.prototype), "Shape"));
@@ -10100,6 +10305,8 @@ var $;
         const radius = index % 2 ? .48 : 1.02;
         return [radius * Math.sin(angle), .1 - radius * Math.cos(angle)];
     });
+    const ear_left = [[-.78, -1.02], [-.88, .1], [-.15, -.25]];
+    const ear_right = ear_left.map(([x, y]) => [-x, y]);
     function inside(poly, x, y) {
         let hit = false;
         for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -10120,6 +10327,9 @@ var $;
         cross: (x, y) => Math.abs(x) <= .36 || Math.abs(y) <= .36,
         triangle: (x, y) => Math.abs(x) <= (y + 1) / 2 + .05,
         star: (x, y) => inside(star, x, y),
+        cat: (x, y) => (x / .95) ** 2 + ((y - .28) / .72) ** 2 <= 1
+            || inside(ear_left, x, y)
+            || inside(ear_right, x, y),
     };
     function $bog_filword_shape(name, size) {
         const test = $.$bog_filword_shape_all[name];
@@ -10164,6 +10374,17 @@ var $;
     var $$;
     (function ($$) {
         class $bog_filword_app extends $.$bog_filword_app {
+            weave(lists) {
+                const woven = [];
+                const longest = Math.max(0, ...lists.map(list => list.length));
+                for (let index = 0; index < longest; ++index) {
+                    for (const list of lists) {
+                        if (index < list.length)
+                            woven.push(list[index]);
+                    }
+                }
+                return woven;
+            }
             theme_dark() {
                 return this.$.$mol_print.active() ? '$mol_theme_light' : super.theme_dark();
             }
@@ -10173,8 +10394,9 @@ var $;
             topic(next) {
                 return this.arg('topic', next) ?? super.topic();
             }
-            fandom(next) {
-                return this.arg('fandom', next) ?? super.fandom();
+            fandoms(next) {
+                const arg = this.arg('fandoms', next?.join(','));
+                return arg === undefined ? ['20'] : arg.split(',').filter(Boolean);
             }
             shape(next) {
                 return this.arg('shape', next) ?? super.shape();
@@ -10187,11 +10409,16 @@ var $;
                 return super.controls().filter(view => view !== this.Fandom() || this.topic() === 'fandom');
             }
             fandom_dictionary() {
-                const fandom = this.fandom();
-                const found = this.$.$bog_filword_words.fandoms(this.fandom_query());
-                if (fandom in found)
-                    return found;
-                return { [fandom]: this.$.$bog_filword_words.fandom_info(fandom).russian, ...found };
+                const words = this.$.$bog_filword_words;
+                const found = words.fandoms(this.fandom_query());
+                const lost = this.fandoms().filter(id => !(id in found));
+                const titles = $mol_wire_race(...lost.map(id => () => words.fandom_info(id).russian));
+                return { ...Object.fromEntries(lost.map((id, index) => [id, titles[index]])), ...found };
+            }
+            fandom_words() {
+                const words = this.$.$bog_filword_words;
+                const lists = $mol_wire_race(...this.fandoms().map(id => () => words.fandom(id)));
+                return this.weave(lists.map(list => $mol_array_shuffle(list)));
             }
             side_count() {
                 const size = Math.round(this.size());
@@ -10211,16 +10438,9 @@ var $;
                 switch (this.topic()) {
                     case 'anime': return anime;
                     case 'slang': return slang;
-                    case 'fandom': return [...$mol_array_shuffle(words.fandom(this.fandom())), ...anime];
+                    case 'fandom': return [...this.fandom_words(), ...anime];
                 }
-                const mix = [];
-                for (let index = 0; index < Math.max(anime.length, slang.length); ++index) {
-                    if (index < anime.length)
-                        mix.push(anime[index]);
-                    if (index < slang.length)
-                        mix.push(slang[index]);
-                }
-                return mix;
+                return this.weave([anime, slang]);
             }
             shape_cells() {
                 const shape = this.shape();
@@ -10286,6 +10506,9 @@ var $;
         __decorate([
             $mol_mem
         ], $bog_filword_app.prototype, "fandom_dictionary", null);
+        __decorate([
+            $mol_mem
+        ], $bog_filword_app.prototype, "fandom_words", null);
         __decorate([
             $mol_mem
         ], $bog_filword_app.prototype, "seed", null);

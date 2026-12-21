@@ -382,6 +382,30 @@ $mol_select $mol_pick
 	Trigger_icon $mol_icon_dots_vertical
 	trigger_enabled <= enabled
 
+$mol_icon_plus $mol_icon path \M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z
+
+$mol_select_list $mol_view
+	value? /string
+	dictionary *
+	badges_list <= Badges /$mol_view
+	Badge* $mol_button_minor
+		title <= badge_title* \badge
+		click? <=> remove*? null
+		hint <= badge_hint @ \Drop
+		enabled <= drop_enabled <= enabled true
+	sub /$mol_view
+		<= Pick $mol_select
+			event_select*? <=> event_select*? null
+			align_hor <= align_hor \right
+			options <= options_pickable <= options /string
+			value? <=> pick? \
+			option_label* <= option_title* \
+			trigger_enabled <= pick_enabled <= enabled true
+			hint <= pick_hint @ \Add..
+			filter_pattern? => filter_pattern?
+			Trigger_icon <= Pick_icon $mol_icon_plus
+		^ badges_list
+
 $mol_icon_menu $mol_icon path \M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z
 
 $mol_icon_menu_down $mol_icon path \M7,10L12,15L17,10H7Z
@@ -473,11 +497,11 @@ $bog_filword_app $mol_page
 						anime @ \Аниме
 						slang @ \Сленг
 						fandom @ \Фандом
-				<= Fandom $mol_select
-					value? <=> fandom? \20
+				<= Fandom $mol_select_list
+					value? <=> fandoms? /string
 					dictionary <= fandom_dictionary *
-					filter_pattern? <=> fandom_query? \
-					filter_hint @ \Найти аниме..
+					filter_pattern? => fandom_query?
+					pick_hint @ \Добавить аниме
 				<= Shape $mol_switch
 					value? <=> shape? \square
 					options *
@@ -488,6 +512,7 @@ $bog_filword_app $mol_page
 						cross \✚
 						triangle \▲
 						star \★
+						cat \🐱
 				<= Size_box $mol_view
 					sub /
 						<= Size_title $mol_view
